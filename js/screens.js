@@ -104,8 +104,9 @@ SC.recipe=([id])=>{const r=L.recipe(id);if(!r)return SC.recipes();const p=ui.por
   <div class="header" style="position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:16px;right:16px">${IconButton('arrow-left','Retour',{'data-go':'back'})}${IconButton('heart',L.reactionOf(r.id)==='love'?'Retirer des coups de cœur':'Coup de cœur',{'data-act':'love','data-id':r.id})}</div></div>
  <div class="card xl" style="margin-top:-32px;position:relative;border-radius:32px 32px 0 0;min-height:60dvh;gap:20px;padding-bottom:140px">
   <h1>${esc(r.title)}</h1>
-  <div class="chips">${Chip(r.time+' min',{icon:'clock'})}${r.cuisine?Chip(r.cuisine):''}${whoLikes(r).map(([ic,m])=>Chip(m,{icon:ic,state:'hi'})).join('')}${r.sample?Chip('Exemple'):''}</div>
+  <div class="chips">${Chip(r.time+' min',{icon:'clock'})}${r.cuisine?Chip(r.cuisine):''}${r.side?Chip('Accompagnement',{state:'hi'}):''}${whoLikes(r).map(([ic,m])=>Chip(m,{icon:ic,state:'hi'})).join('')}${r.sample?Chip('Exemple'):''}</div>
   ${r.desc?`<p class="sec">${esc(r.desc)}</p>`:''}
+  ${r.note?Banner('info','À savoir',r.note):''}
   <div class="between"><div><div class="strong">Portions</div><div class="caption">${p>3?'Dîners + lunchbox + déjeuner de demain':'2 dîners + 1 lunchbox'}</div></div>${Stepper(p,'portions',{label:'Portions'})}</div>
   ${a.missing.length?Banner('warn',`Il manque ${pluralize(a.missing.length,'ingrédient')}`,a.missing.map(m=>m.name).join(', '),{action:Button('À la liste',{size:'m','data-act':'missing','data-id':r.id})}):Banner('tip','Tout est dans le stock',null)}
   ${SectionHeader(`Ingrédients · ${a.ok}/${a.total}`)}

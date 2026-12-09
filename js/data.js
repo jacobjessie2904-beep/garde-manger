@@ -28,6 +28,9 @@ export const ING={
   haricots_rouges:['Haricots rouges','conserves','boîte'],mais:['Maïs','conserves','boîte'],cumin:['Cumin','condiments','cc'],paprika:['Paprika fumé','condiments','cc'],
   feta:['Feta','frais','g'],pois_chiches:['Pois chiches','conserves','boîte'],courgette:['Courgette','legumes','pc'],huile:['Huile d’olive','condiments','cs'],
   carotte:['Carotte','legumes','pc'],concombre:['Concombre','legumes','pc'],gochujang:['Gochujang','condiments','cs'],
+  feuilles_riz:['Feuilles de riz','epicerie','pc'],chou:['Chou blanc','legumes','g'],chou_rouge:['Chou rouge','legumes','g'],oignon_nouveau:['Oignon nouveau','legumes','pc'],
+  huile_sesame:['Huile de sésame','condiments','cc'],piment:['Piment frais','legumes','pc'],tamari:['Sauce tamari','condiments','cs'],fumee_liquide:['Fumée liquide','condiments','goutte'],
+  sauce_bbq:['Sauce barbecue','condiments','cs'],gingembre_poudre:['Gingembre en poudre','condiments','cc'],ail_poudre:['Ail en poudre','condiments','cc'],fromage:['Fromage râpé','frais','g'],
 };
 
 export const RECIPES=[
@@ -88,10 +91,55 @@ export const RECIPES=[
    {t:'Enrobez-les d’huile et de paprika et faites-les rôtir.',timer:1200,ing:['huile','paprika']},
    {t:'Faites cuire le riz. Taillez concombre et carottes.',ing:['riz','concombre','carotte']},
    {t:'Composez les bols, ajoutez la feta et un trait de citron vert.',ing:['feta','citron_vert']}]},
+ // ---------- Recettes de Jessie (déc. 2026) — étapes réécrites, quantités d'après la source ----------
+ {id:'rouleaux-riz-legumes',title:'Rouleaux de feuilles de riz aux légumes sautés',photo:ph('photo-1761315413537-b7bf6248050e'),time:45,cuisine:'Asiatique',serves:4,
+  source:'https://www.sicilianicreativiincucina.it/involtini-carta-riso-verdure/?lang=fr',
+  desc:'Légumes sautés au wok, croquants, roulés dans des feuilles de riz. Sauce soja-gingembre-piment à préparer à l’avance.',
+  note:'La source ne précise pas la quantité de chou ni de gingembre : 200 g et 3 cm sont des estimations.',
+  ing:[['feuilles_riz',12],['chou',200],['oignon_nouveau',1],['carotte',1],['courgette',1],['poivron',0.5],['ail',2],['gingembre',3],['piment',1],['huile',2],['soja',5],['huile_sesame',2]],
+  steps:[{t:'Commencez par la sauce : hachez finement un peu d’ail, de gingembre et de piment, ajoutez 3 c. à s. de sauce soja et 1 c. à c. d’huile de sésame. Laissez reposer au moins 30 minutes (elle se garde au frigo).',ing:['soja','huile_sesame']},
+   {t:'Taillez le chou, la carotte, la courgette et le poivron en fins bâtonnets. Émincez l’oignon avec sa partie verte. Hachez le reste de l’ail, du gingembre et du piment.',ing:['chou','carotte','courgette','poivron','oignon_nouveau','ail','gingembre','piment']},
+   {t:'Chauffez l’huile dans le wok et faites revenir ail, gingembre, oignon et piment environ 1 minute.',timer:60,ing:['huile']},
+   {t:'Ajoutez tous les légumes et faites-les sauter à feu vif. Salez, ajoutez 2 c. à s. de sauce soja et 1 c. à c. d’huile de sésame. Ils doivent rester croquants et colorés.',timer:420},
+   {t:'Sortez la garniture du feu et laissez-la refroidir complètement avant de rouler.'},
+   {t:'Trempez une feuille de riz 10 à 15 secondes dans l’eau froide, jusqu’à ce qu’elle soit souple. Posez-la sur une planche.',ing:['feuilles_riz']},
+   {t:'Déposez un peu de garniture au centre, rabattez les côtés puis roulez bien serré. Recommencez avec les autres feuilles.'},
+   {t:'Servez tels quels avec la sauce, ou passez-les rapidement à la poêle avec un filet d’huile pour les dorer (ils ne deviendront pas croustillants).'}]},
+ {id:'bacon-vegane-riz',title:'Bacon végane aux feuilles de riz',photo:null,time:40,cuisine:'Accompagnement',serves:4,side:true,
+  source:'https://bonpourtoi.ca/recettes/bacon-vegane-aux-feuilles-de-riz/',
+  desc:'Lanières de feuilles de riz marinées tamari-fumé, croustillantes au four. Environ 20 tranches, à servir avec un plat.',
+  ing:[['feuilles_riz',5],['huile',2],['tamari',2],['fumee_liquide',3],['sauce_bbq',1]],
+  steps:[{t:'Préchauffez le four à 190 °C.'},
+   {t:'Mélangez l’huile, le tamari, la fumée liquide et la sauce barbecue : c’est la marinade.',ing:['huile','tamari','fumee_liquide','sauce_bbq']},
+   {t:'Remplissez un petit bol d’eau tiède. Aux ciseaux, coupez les feuilles de riz en longues lanières de la largeur d’une tranche de bacon.',ing:['feuilles_riz']},
+   {t:'Badigeonnez deux lanières de marinade, collez-les l’une contre l’autre, puis humidifiez l’extérieur avec l’eau tiède. Faites de même avec les autres.'},
+   {t:'Étalez les tranches sur une plaque couverte de papier cuisson et badigeonnez-les encore de marinade.'},
+   {t:'Enfournez jusqu’à ce qu’elles soient dorées et croustillantes (5 à 7 minutes). Surveillez : elles brûlent vite.',timer:360}]},
+ {id:'galettes-riz-legumes',title:'Galettes croustillantes aux légumes et feuilles de riz',photo:null,time:35,cuisine:'Asiatique',serves:4,
+  source:'https://www.lesfruitsetlegumesfrais.com/recettes/galettes-croustillantes-aux-legumes-et-a-la-feuille-de-riz',
+  desc:'Deux feuilles de riz poêlées autour d’un mélange de choux, carotte et œuf battu à la sauce soja.',
+  ing:[['feuilles_riz',8],['carotte',0.5],['chou_rouge',150],['chou',150],['oignon_nouveau',2],['oeufs',4],['soja',2],['gingembre_poudre',1],['ail_poudre',1],['sesame',1],['huile',1]],
+  steps:[{t:'Émincez finement les deux choux, râpez la carotte et émincez la moitié des oignons nouveaux. Mélangez ces légumes avec le gingembre et l’ail en poudre.',ing:['chou_rouge','chou','carotte','oignon_nouveau','gingembre_poudre','ail_poudre']},
+   {t:'Battez les œufs avec la sauce soja.',ing:['oeufs','soja']},
+   {t:'Posez une assiette creuse d’eau froide près de la poêle et chauffez un peu d’huile à feu moyen.',ing:['huile']},
+   {t:'Trempez rapidement une feuille de riz et posez-la dans la poêle. Étalez un quart des légumes en laissant un petit bord, versez un quart des œufs, puis couvrez d’une seconde feuille humidifiée. Astuce : retirez la poêle du feu le temps de poser la feuille mouillée, ça évite les projections.',ing:['feuilles_riz']},
+   {t:'Laissez cuire jusqu’à ce que le dessous soit doré.',timer:120},
+   {t:'Retournez délicatement la galette et faites cuire l’autre face.',timer:180},
+   {t:'Coupez en carrés, parsemez du reste d’oignon nouveau et de sésame, servez avec de la sauce soja. Recommencez pour les 3 autres galettes.',ing:['sesame']}]},
+ {id:'feuille-riz-street-food',title:'Feuille de riz garnie façon street food',photo:ph('photo-1776820620219-c5079240a997'),time:20,cuisine:'Street food',serves:1,
+  source:'https://mesbrouillonsdecuisine.fr/feuille-de-riz-garnie-facon-street-food/',
+  desc:'Feuilles de riz réhydratées à l’œuf dans la poêle, garnies et pliées en chausson. Garniture au choix (version végé ici).',
+  note:'La garniture est libre dans la source : fromage, légumes rôtis ou crus, herbes. Les quantités de fromage et d’herbes sont des estimations.',
+  ing:[['feuilles_riz',2],['oeufs',2],['huile',1],['fromage',30],['herbes',0.25],['salade',0.25]],
+  steps:[{t:'Chauffez une poêle antiadhésive à feu très doux avec un filet d’huile. Posez deux feuilles de riz l’une sur l’autre.',ing:['huile','feuilles_riz']},
+   {t:'Cassez les œufs directement dessus, brouillez-les à la fourchette et étalez-les jusqu’aux bords pour réhydrater toute la feuille (là où il n’y a pas d’œuf, elle reste sèche).',ing:['oeufs']},
+   {t:'Ajoutez la garniture : fromage, légumes, herbes.',ing:['fromage','herbes']},
+   {t:'Pliez en demi-lune et laissez cuire jusqu’à ce que l’œuf soit pris.',timer:180},
+   {t:'Retournez pour dorer l’autre face. Servez avec une salade verte et, si vous voulez, sauce soja, sriracha ou sauce yaourt.',timer:120,ing:['salade']}]},
 ];
 
 // Photos d'exemple supplémentaires (Unsplash, licence libre) pour les recettes ajoutées plus tard.
 export const PHOTO_BANK={curry:ph('photo-1587040690786-b091531837a2'),risotto:ph('photo-1712407881629-a8ca82a3c64f'),gyoza:ph('photo-1684866907269-2248f7334a09'),ramen:ph('photo-1612927601601-6638404737ce'),nouilles:ph('photo-1679279726940-be5ce80c632c'),gratin:ph('photo-1671022312142-d2de87bc4cc7'),padsee:ph('photo-1672842035316-d21a9a5614d1'),welcome:ph('photo-1631021967410-02c235efd7fc')};
 
 // Produits courants pour démarrer le stock (cochés à la main au premier lancement).
-export const COMMON=['tofu','oeufs','pates','riz','lentilles_corail','pois_chiches','haricots_rouges','tomates_pelees','lait_coco','mais','soja','curry','cumin','paprika','huile','sesame','oignon','ail','gingembre','carotte','courgette','poivron','brocoli','epinards','salade','feta','parmesan','pain','citron_vert','herbes','coriandre','concombre','soba','pesto_rouge','gochujang'];
+export const COMMON=['feuilles_riz','tofu','oeufs','pates','riz','lentilles_corail','pois_chiches','haricots_rouges','tomates_pelees','lait_coco','mais','soja','curry','cumin','paprika','huile','sesame','oignon','ail','gingembre','carotte','courgette','poivron','brocoli','epinards','salade','feta','parmesan','pain','citron_vert','herbes','coriandre','concombre','soba','pesto_rouge','gochujang'];

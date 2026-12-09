@@ -51,7 +51,7 @@ export function lastCooked(id){return st.all('cooked').filter(c=>c.recipe===id).
 export function propose(time){
   const max=time==='long'?999:time==='mid'?30:15;
   const exp=new Set(expiringSoon().map(p=>p.key));
-  return reserve().filter(r=>r.time<=max).map(r=>{const a=availability(r,portionsFor());
+  return reserve().filter(r=>r.time<=max&&!r.side).map(r=>{const a=availability(r,portionsFor());
     let s=-a.missing.length*8;
     for(const m of MEMBERS){const v=reactionOf(r.id,m);if(v)s+=RX[v][2]*2;}
     const usesExp=a.items.filter(i=>exp.has(i.key)).map(i=>i.name);s+=usesExp.length*6;

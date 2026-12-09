@@ -60,6 +60,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='mname')ui.form.name=e.target.value;if(e.target.id==='mexp')ui.form.exp=e.target.value;const k=e.target.dataset.input;if(k){ui[k]=e.target.value;render(false);}
   const imp=e.target.dataset.imp;if(imp!==undefined){ui.imported[imp].name=e.target.value;ui.imported[imp].key=L.guessKey(e.target.value);}});
 document.addEventListener('change',e=>{const d=e.target.dataset;if(e.target.id==='mexp')ui.form.exp=e.target.value;
+  if(d.act==='pkey'){const p=st.get('products',d.id);st.put('products',{...p,key:e.target.value||null});toast('Lien mis à jour');}
   if(d.act==='pexp'){const p=st.get('products',d.id);st.put('products',{...p,exp:e.target.value||null});}
   if(d.file)handleFile(e.target.files[0],d.file);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLayers();});

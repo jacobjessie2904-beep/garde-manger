@@ -7,12 +7,14 @@ export const RX={love:['Coup de cœur','heart',3],like:['J’aime','star',2],meh
 
 export const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 const STOP=new Set(['de','d','du','des','la','le','les','l','a','au','aux','en','et','bio','frais','fraiche','fraiches']);
+const GENERIC=new Set(['feuille','pousse','sauce','huile','graine','pate','lait','bouillon','fromage','vinaigre','sirop','pot','boite','champignon']);
 const toks=t=>norm(t).replace(/[^a-z0-9 ]/g,' ').split(' ').filter(w=>w&&!STOP.has(w)).map(w=>w.replace(/(s|x)$/,''));
 export function guessKey(name){const n=toks(name);if(!n.length)return null;const ns=new Set(n);let best=null,score=0;
   for(const [k,[label]] of Object.entries(ING)){const l=toks(label);let sc=0;
     if(l.length===n.length&&l.every(w=>ns.has(w)))sc=100;           // mêmes mots (pluriels compris)
     else if(l.every(w=>ns.has(w)))sc=50+l.length;                    // « Oignons rouges » → Oignon
     else if(n.every(w=>l.includes(w))&&n.join('').length>=4)sc=20-l.length; // « tofu » → Tofu ferme
+    else if(l[0].length>=4&&!GENERIC.has(l[0])&&ns.has(l[0]))sc=10-l.length;  // « Tofu nature bio » → Tofu ferme (nom principal)
     if(sc>score){score=sc;best=k;}}
   return best;}
 export const ingName=k=>ING[k]?.[0]||k;
@@ -33,7 +35,8 @@ export const portionsFor=(d=new Date().getDay())=>st.setting('portions',[4,3,3,3
 
 /* ---------- stock ---------- */
 export const products=()=>st.all('products');
-export function stockFor(key){return products().filter(p=>p.key===key&&p.place!=='restes'&&(p.qty??1)>0);}
+export const keyOf=p=>p.key||(p.place==='restes'?null:guessKey(p.name));
+export function stockFor(key){return products().filter(p=>keyOf(p)===key&&p.place!=='restes'&&(p.qty??1)>0);}
 export const daysLeft=p=>p.exp?Math.ceil((new Date(p.exp)-new Date().setHours(0,0,0,0))/864e5):null;
 export const expiringSoon=()=>products().filter(p=>{const d=daysLeft(p);return d!==null&&d<=3&&(p.qty??1)>0}).sort((a,b)=>daysLeft(a)-daysLeft(b));
 export const leftovers=()=>products().filter(p=>p.place==='restes'&&(p.qty??0)>0);

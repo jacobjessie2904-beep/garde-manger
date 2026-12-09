@@ -6,18 +6,23 @@ export const other=()=>st.me()==='Flo'?'Jessie':'Flo';
 export const RX={love:['Coup de cœur','heart',3],like:['J’aime','star',2],meh:['Bof','thumb-down',-1],no:['Pas pour nous','x',-10]};
 
 export const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
-export function guessKey(name){const n=norm(name);let best=null;
-  for(const [k,[label]] of Object.entries(ING)){const l=norm(label);const base=l.split(' ')[0];
-    if(n===l||n.includes(l)||l.includes(n)||(base.length>3&&n.includes(base.replace(/s$/,''))))if(!best||l.length>norm(ING[best][0]).length)best=k;}
+const STOP=new Set(['de','d','du','des','la','le','les','l','a','au','aux','en','et','bio','frais','fraiche','fraiches']);
+const toks=t=>norm(t).replace(/[^a-z0-9 ]/g,' ').split(' ').filter(w=>w&&!STOP.has(w)).map(w=>w.replace(/(s|x)$/,''));
+export function guessKey(name){const n=toks(name);if(!n.length)return null;const ns=new Set(n);let best=null,score=0;
+  for(const [k,[label]] of Object.entries(ING)){const l=toks(label);let sc=0;
+    if(l.length===n.length&&l.every(w=>ns.has(w)))sc=100;           // mêmes mots (pluriels compris)
+    else if(l.every(w=>ns.has(w)))sc=50+l.length;                    // « Oignons rouges » → Oignon
+    else if(n.every(w=>l.includes(w))&&n.join('').length>=4)sc=20-l.length; // « tofu » → Tofu ferme
+    if(sc>score){score=sc;best=k;}}
   return best;}
 export const ingName=k=>ING[k]?.[0]||k;
 export const ingAisle=k=>ING[k]?.[1]||'epicerie';
 export const ingUnit=k=>ING[k]?.[2]||'';
 
-export function recipes(){const mine=st.all('recipes');const ids=new Set(mine.map(r=>r.id));
+export function recipes(){const mine=st.all('recipes').filter(r=>!r.draft);const ids=new Set(mine.map(r=>r.id));
   const hidden=new Set(st.setting('hiddenSamples',[]));
   return [...mine,...RECIPES.filter(r=>!ids.has(r.id)&&!hidden.has(r.id))];}
-export const recipe=id=>recipes().find(r=>r.id===id);
+export const recipe=id=>recipes().find(r=>r.id===id)||st.get('recipes',id);
 // « Nos recettes » (la réserve) = recettes aimées par l'un de nous dans Découvrir, ou ajoutées par nous.
 export const inReserve=r=>!r.sample&&!RECIPES.some(x=>x.id===r.id)||MEMBERS.some(m=>['like','love'].includes(reactionOf(r.id,m)));
 export const reserve=()=>recipes().filter(inReserve);
@@ -48,17 +53,41 @@ export function reactionOf(id,who=st.me()){return st.get('reactions',id+':'+who)
 export function setReaction(id,v,who=st.me()){st.put('reactions',{id:id+':'+who,recipe:id,who,v});}
 export function lastCooked(id){return st.all('cooked').filter(c=>c.recipe===id).sort((a,b)=>b.at-a.at)[0];}
 
+/* ---------- goûts du foyer ----------
+   Profil construit à partir des avis des deux (coup de cœur 3, j'aime 2, bof −1, pas pour nous −3) :
+   poids par cuisine et par ingrédient. Sert à classer les recettes et à briefer l'IA. */
+const W={love:3,like:2,meh:-1,no:-3};
+export function tasteProfile(){
+  const cuisines={},ings={},liked=[],disliked=[];let n=0;
+  for(const x of st.all('reactions')){const r=recipe(x.recipe);if(!r||!W[x.v])continue;const w=W[x.v];n++;
+    if(r.cuisine&&!r.side)cuisines[r.cuisine]=(cuisines[r.cuisine]||0)+w;
+    for(const [k] of r.ing)ings[k]=(ings[k]||0)+w/r.ing.length*4;
+    (w>0?liked:disliked).push(r.title);}
+  const top=(o,f)=>Object.entries(o).filter(([,v])=>f(v)).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+  return {n,cuisines,ings,liked:[...new Set(liked)],disliked:[...new Set(disliked)],
+    lovedCuisines:top(cuisines,v=>v>0).slice(0,4).map(([c])=>c),
+    lovedIngs:top(ings,v=>v>0).slice(0,8).map(([k])=>ingName(k)),
+    avoidIngs:top(ings,v=>v<0).slice(0,6).map(([k])=>ingName(k))};
+}
+export function tasteScore(r,P=tasteProfile()){if(!P.n)return 0;let s=(P.cuisines[r.cuisine]||0);for(const [k] of r.ing)s+=(P.ings[k]||0)/2;return Math.max(-10,Math.min(10,s));}
+export function why(r,P=tasteProfile()){const c=P.cuisines[r.cuisine]>0?r.cuisine.toLowerCase():null;
+  const ii=r.ing.map(([k])=>k).filter(k=>(P.ings[k]||0)>0.5).sort((a,b)=>P.ings[b]-P.ings[a]).slice(0,2).map(ingName).map(x=>x.toLowerCase());
+  if(!c&&!ii.length)return null;return 'Parce que vous aimez '+[c?'la cuisine '+c:null,ii.length?ii.join(' et '):null].filter(Boolean).join(', ');}
+
 export function propose(time){
   const max=time==='long'?999:time==='mid'?30:15;
   const exp=new Set(expiringSoon().map(p=>p.key));
-  return reserve().filter(r=>r.time<=max&&!r.side).map(r=>{const a=availability(r,portionsFor());
-    let s=-a.missing.length*8;
+  const P=tasteProfile();const res=new Set(reserve().map(r=>r.id));
+  // Pool : nos recettes + les recettes jamais notées qui ressemblent à ce qu'on aime (« nouvelle pour vous »)
+  const pool=recipes().filter(r=>!r.side&&r.time<=max&&(res.has(r.id)||(!r.sample&&MEMBERS.every(m=>!reactionOf(r.id,m))&&tasteScore(r,P)>=2)));
+  return pool.map(r=>{const a=availability(r,portionsFor());const fresh=!res.has(r.id);
+    let s=-a.missing.length*8+tasteScore(r,P)*1.5-(fresh?4:0);
     for(const m of MEMBERS){const v=reactionOf(r.id,m);if(v)s+=RX[v][2]*2;}
     const usesExp=a.items.filter(i=>exp.has(i.key)).map(i=>i.name);s+=usesExp.length*6;
     const lc=lastCooked(r.id);if(lc){const d=(Date.now()-lc.at)/864e5;if(d<7)s-=12;else if(d<14)s-=5;}
     if(MEMBERS.some(m=>reactionOf(r.id,m)==='no'))s-=100;
     if(time==='long')s+=r.time>=30?3:0;
-    return {r,a,score:s,usesExp};}).sort((x,y)=>y.score-x.score);
+    return {r,a,score:s,usesExp,fresh,why:why(r,P)};}).sort((x,y)=>y.score-x.score);
 }
 
 /* Après cuisine : retirer les ingrédients du stock. */
@@ -97,3 +126,14 @@ export function addToStock({key,name,qty=1,unit,place,exp,ean,img,bio,nutri,nova
   if(ex)return st.put('products',{...ex,qty:Math.round(((ex.qty??0)+(qty??1))*10)/10,exp:exp||ex.exp,low:false},{silent:true});
   return st.put('products',{key,name:name||ingName(key),qty,unit,place,exp,ean,img,bio,nutri,nova,source},{silent:true});
 }
+
+/* ---------- recette inventée par l'IA, à partir de nos goûts et du stock ---------- */
+export function briefForAI(time){const P=tasteProfile();const max=time==='long'?60:time==='mid'?30:15;
+  const stock=products().filter(p=>(p.qty??1)>0&&p.place!=='restes').sort((a,b)=>(daysLeft(a)??99)-(daysLeft(b)??99)).map(p=>`${p.name}${p.qty!=null?' ('+fmtQty(p.qty,p.unit)+')':''}${daysLeft(p)!==null&&daysLeft(p)<=3?' [à consommer vite]':''}`);
+  return {maxMinutes:max,portions:portionsFor(),stock:stock.slice(0,60),liked:P.liked.slice(0,12),disliked:P.disliked.slice(0,8),lovedCuisines:P.lovedCuisines,lovedIngredients:P.lovedIngs,avoidIngredients:P.avoidIngs,
+    recentlyCooked:st.all('cooked').sort((a,b)=>b.at-a.at).slice(0,5).map(c=>recipe(c.recipe)?.title).filter(Boolean),known:recipes().map(r=>r.title).slice(0,80)};}
+export function fromAI(g){const ing=(g.ingredients||[]).map(i=>{const key=guessKey(i.name);const u=i.unit||(key?ingUnit(key):'pc');
+    return key&&ING[key][2]===u?[key,Number(i.qty)||1]:[key||('x_'+norm(i.name).replace(/\W+/g,'_')),Number(i.qty)||1,u,key?undefined:i.name];});
+  return {id:'gen-'+Date.now().toString(36),title:g.title,time:Number(g.minutes)||30,cuisine:g.cuisine||null,serves:Number(g.portions)||portionsFor(),desc:g.description||'',
+    generated:true,draft:true,photo:null,note:'Recette inventée par l’IA à partir de vos goûts et de votre stock : quantités et temps à vérifier en cuisinant.',
+    ing,steps:(g.steps||[]).map(x=>({t:x.text,timer:Math.round(Number(x.seconds)||0)||undefined}))};}

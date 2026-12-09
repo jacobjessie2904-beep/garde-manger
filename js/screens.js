@@ -80,14 +80,18 @@ SC.home=()=>{const exp=L.expiringSoon();const p=L.portionsFor();const ot=L.other
 SC.tonight=([time='mid'])=>{const list=L.propose(time);const i=(ui.tonightIdx||0)%Math.max(list.length,1);const top=list[i];
  const label={long:'« Oui »',mid:'« Un peu »'}[time];
  if(!top)return {active:'home',html:`${Header('Ce soir · '+label,{back:'home'})}<div class="empty">${icon('book-open',32)}<p>${L.reserve().length?'Aucune de nos recettes ne tient dans ce temps-là.':'Nos recettes est vide : aimez des recettes dans Découvrir pour recevoir des propositions.'}</p>${Button('Découvrir des recettes',{style:'secondary','data-go':'discover'})}</div>`};
- const {r,a,usesExp}=top;const why=usesExp.length?`Utilise ${usesExp.slice(0,2).join(' et ')} à consommer vite.`:a.missing.length?`Il manque ${a.missing.map(m=>m.name).slice(0,3).join(', ')}.`:'Tout est dans le stock.';
+ const {r,a,usesExp,fresh}=top;const taste=top.why;const why=usesExp.length?`Utilise ${usesExp.slice(0,2).join(' et ')} à consommer vite.`:a.missing.length?`Il manque ${a.missing.map(m=>m.name).slice(0,3).join(', ')}.`:'Tout est dans le stock.';
  const others=list.filter((_,j)=>j!==i).slice(0,3);
  return {active:'home',html:`
  ${Header('Ce soir · '+label,{back:'home',right:IconButton('swap','Autre idée',{'data-act':'nextidea'})})}
  ${RecipeCard(r,{badge:a.missing.length?`${a.ok}/${a.total} en stock`:'Tout en stock',metas:[['clock',r.time+' min'],['user',L.portionsFor()+' parts'],...whoLikes(r)],'data-go':'recipe/'+r.id})}
- ${Banner(a.missing.length?'info':'tip',why,null)}
+ ${Banner(a.missing.length?'info':'tip',why,taste||(fresh?'Nouvelle pour vous, proche de ce que vous aimez.':null),{icon:fresh?'sparkles':undefined})}
  ${Button('On cuisine ça',{'data-go':'recipe/'+r.id})}
- ${others.length?SectionHeader('Autres idées')+`<div class="list">${others.map(o=>RecipeRow(o.r,`${o.r.time} min · ${o.a.missing.length?'manque '+o.a.missing.length:'tout en stock'}`,{'data-go':'recipe/'+o.r.id})).join('')}</div>`:''}`}};
+ ${inventCard(time)}
+ ${others.length?SectionHeader('Autres idées')+`<div class="list">${others.map(o=>RecipeRow(o.r,`${o.fresh?'Nouvelle · ':''}${o.r.time} min · ${o.a.missing.length?'manque '+o.a.missing.length:'tout en stock'}`,{'data-go':'recipe/'+o.r.id})).join('')}</div>`:''}`}};
+function inventCard(time){const P=L.tasteProfile();
+ return `<div class="card" style="gap:12px"><div class="row">${icon('sparkles',24)}<div class="grow"><b class="strong" style="display:block">Une recette inventée pour vous</b><span class="caption">${P.n?'D’après vos '+P.n+' avis'+(P.lovedCuisines.length?' (vous aimez : '+P.lovedCuisines.slice(0,2).join(', ').toLowerCase()+')':'')+' et ce qu’il y a dans le stock.':'Notez quelques recettes dans Découvrir pour qu’elle vous ressemble.'}</span></div></div>
+ ${Button(ui.inventing?'Création en cours… (≈ 15 s)':'Inventer avec notre stock',{style:'secondary',icon:ui.inventing?undefined:'sparkles','data-act':'invent','data-v':time,disabled:!!ui.inventing})}</div>`;}
 function whoLikes(r){return L.MEMBERS.map(m=>{const v=L.reactionOf(r.id,m);return v==='love'||v==='like'?[v==='love'?'heart':'star',m]:null}).filter(Boolean);}
 
 SC.quick=()=>{const left=L.leftovers();const fast=L.propose('short').slice(0,4);return {active:'home',html:`
@@ -104,13 +108,14 @@ SC.recipe=([id])=>{const r=L.recipe(id);if(!r)return SC.recipes();const p=ui.por
   <div class="header" style="position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:16px;right:16px">${IconButton('arrow-left','Retour',{'data-go':'back'})}${IconButton('heart',L.reactionOf(r.id)==='love'?'Retirer des coups de cœur':'Coup de cœur',{'data-act':'love','data-id':r.id})}</div></div>
  <div class="card xl" style="margin-top:-32px;position:relative;border-radius:32px 32px 0 0;min-height:60dvh;gap:20px;padding-bottom:140px">
   <h1>${esc(r.title)}</h1>
-  <div class="chips">${Chip(r.time+' min',{icon:'clock'})}${r.cuisine?Chip(r.cuisine):''}${r.side?Chip('Accompagnement',{state:'hi'}):''}${r.adapted?Chip('Version végé adaptée',{state:'ok'}):''}${whoLikes(r).map(([ic,m])=>Chip(m,{icon:ic,state:'hi'})).join('')}${r.sample?Chip('Exemple'):''}</div>
+  <div class="chips">${Chip(r.time+' min',{icon:'clock'})}${r.cuisine?Chip(r.cuisine):''}${r.side?Chip('Accompagnement',{state:'hi'}):''}${r.adapted?Chip('Version végé adaptée',{state:'ok'}):''}${r.generated?Chip('Inventée par l’IA',{icon:'sparkles',state:'hi'}):''}${whoLikes(r).map(([ic,m])=>Chip(m,{icon:ic,state:'hi'})).join('')}${r.sample?Chip('Exemple'):''}</div>
   ${r.desc?`<p class="sec">${esc(r.desc)}</p>`:''}
   ${r.note?Banner('info','À savoir',r.note):''}
   <div class="between"><div><div class="strong">Portions</div><div class="caption">${p>3?'Dîners + lunchbox + déjeuner de demain':'2 dîners + 1 lunchbox'}</div></div>${Stepper(p,'portions',{label:'Portions'})}</div>
   ${a.missing.length?Banner('warn',`Il manque ${pluralize(a.missing.length,'ingrédient')}`,a.missing.map(m=>m.name).join(', '),{action:Button('À la liste',{size:'m','data-act':'missing','data-id':r.id})}):Banner('tip','Tout est dans le stock',null)}
   ${SectionHeader(`Ingrédients · ${a.ok}/${a.total}`)}
   <div class="list">${a.items.map(i=>`<div class="between" style="padding:4px 0"><span class="body">${esc(i.name)} <span class="sec">· ${esc(L.fmtQty(i.qty,i.unit))}</span></span>${i.status==='ok'?Chip('En stock',{state:'ok'}):i.status==='low'?Chip('Peut-être juste',{state:'hi'}):Chip('Manque',{state:'alert'})}</div>`).join('')}</div>
+  ${r.draft?Banner('tip','Elle vous plaît ?','Gardez-la : elle rejoint Nos recettes et sera reproposée.',{action:Button('Garder',{size:'m','data-act':'keepgen','data-id':r.id})}):''}
   ${r.source?`<a class="link" href="${esc(r.source)}" target="_blank" rel="noopener">${icon('link',16)} Recette d’origine</a>`:''}
   ${SectionHeader('Ton avis')}${Reactions(L.reactionOf(r.id),{'data-id':r.id})}
  </div>

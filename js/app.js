@@ -77,6 +77,10 @@ const ACT={
   copycode:async()=>{await copy(st.household().code);toast('Code copié');},
   initpick:d=>{const i=ui.init.indexOf(d.v);i<0?ui.init.push(d.v):ui.init.splice(i,1);render(false);},
   initdone:()=>{for(const k of ui.init)L.addToStock({key:k,qty:{g:500,boîte:2,pc:2}[L.ingUnit(k)]??1});st.put('settings',{id:'onboarded',v:true});if(ui.init.length)toast(ui.init.length+' produits ajoutés');ui.init=[];go('home');},
+  invent:async d=>{if(ui.inventing)return;ui.inventing=true;render(false);
+    try{const g=await st.suggestRecipe(L.briefForAI(d.v));const r=L.fromAI(g);st.put('recipes',r,{silent:true});ui.inventing=false;ui.portions=null;go('recipe/'+r.id);}
+    catch(e){ui.inventing=false;render(false);toast(/GEMINI|non configur|404|not found|Failed to send/i.test(e.message)?'L’IA n’est pas encore branchée (clé Gemini à ajouter dans Supabase).':'Échec : '+e.message);}},
+  keepgen:d=>{const r=st.get('recipes',d.id);st.put('recipes',{...r,draft:false});L.setReaction(d.id,'like');toast('Ajoutée à Nos recettes');},
   nextidea:()=>{ui.tonightIdx=(ui.tonightIdx||0)+1;render(true);},
   love:d=>react(d.id,L.reactionOf(d.id)==='love'?null:'love'),
   missing:d=>{const r=L.recipe(d.id);const a=L.availability(r,ui.portions??L.portionsFor());

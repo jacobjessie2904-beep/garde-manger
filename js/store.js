@@ -88,3 +88,11 @@ export async function parseReceipt(file,kind){
   const {data,error}=await c.functions.invoke('parse-receipt',{body:{file:b64,mime:file.type||'image/jpeg',kind}});
   if(error)throw error;return data.items||[];
 }
+
+/* Recette inventée : fonction Supabase « suggest-recipe » (clé IA côté serveur). */
+export async function suggestRecipe(brief){
+  if(!syncEnabled())throw new Error('La base partagée n’est pas branchée.');
+  const c=await client();const {data,error}=await c.functions.invoke('suggest-recipe',{body:brief});
+  if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m;}catch(e){}throw new Error(m);}
+  return data.recipe;
+}

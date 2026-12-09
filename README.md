@@ -36,10 +36,12 @@ Version de test de 2 semaines.
    Ces deux valeurs sont publiques par nature : la sécurité est assurée par les règles d'accès de la base.
    Ne jamais mettre la clé `service_role` dans l'app.
 
-### 3. Lecture des tickets (facultatif)
+### 3. IA : lecture des tickets et recettes inventées
 1. Créer une clé sur aistudio.google.com/apikey.
 2. Dans Supabase, aller dans **Edge Functions → Secrets** et ajouter `GEMINI_API_KEY`.
-3. Dans **Edge Functions → Deploy a new function → Via editor**, nommer la fonction `parse-receipt` et coller `supabase/functions/parse-receipt/index.ts`.
+3. Dans **Edge Functions → Deploy a new function → Via editor**, créer deux fonctions en collant le code de chaque fichier :
+   - `parse-receipt` ← `supabase/functions/parse-receipt/index.ts` (tickets, factures)
+   - `suggest-recipe` ← `supabase/functions/suggest-recipe/index.ts` (« Inventer avec notre stock »)
 
 Avec l'offre gratuite de Gemini, Google peut utiliser les images envoyées pour améliorer ses modèles. Activer la facturation l'évite, pour un coût de quelques centimes par mois à notre volume.
 

@@ -57,9 +57,9 @@ document.addEventListener('click',e=>{
   if(d.rx){react(d.id,d.rx);return;}
   if(d.act&&ACT[d.act]){ACT[d.act](d,t,e);}
 });
-document.addEventListener('input',e=>{const k=e.target.dataset.input;if(k){ui[k]=e.target.value;render(false);}
+document.addEventListener('input',e=>{if(e.target.id==='mname')ui.form.name=e.target.value;if(e.target.id==='mexp')ui.form.exp=e.target.value;const k=e.target.dataset.input;if(k){ui[k]=e.target.value;render(false);}
   const imp=e.target.dataset.imp;if(imp!==undefined){ui.imported[imp].name=e.target.value;ui.imported[imp].key=L.guessKey(e.target.value);}});
-document.addEventListener('change',e=>{const d=e.target.dataset;
+document.addEventListener('change',e=>{const d=e.target.dataset;if(e.target.id==='mexp')ui.form.exp=e.target.value;
   if(d.act==='pexp'){const p=st.get('products',d.id);st.put('products',{...p,exp:e.target.value||null});}
   if(d.file)handleFile(e.target.files[0],d.file);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLayers();});
@@ -104,7 +104,7 @@ const ACT={
   chk:d=>{ui.check[d.id]=d.v;render(false);},
   checkdone:()=>{for(const [id,v] of Object.entries(ui.check||{})){const p=st.get('products',id);if(!p)continue;st.put('products',{...p,low:v==='low',qty:v==='out'?0:p.qty},{silent:true});}
     ui.check={};st.setSetting('lastCheck',Date.now());toast('Point stock fait, merci !');go('stock');},
-  mf:d=>{ui.form[d.k]=d.v;render(false);},
+  mf:d=>{ui.form[d.k]=d.v;if(d.k==='unit'){const g=['g','ml'].includes(d.v);if(g&&(ui.form.qty??1)<50)ui.form.qty=250;if(!g&&(ui.form.qty??1)>=50)ui.form.qty=1;}render(false);},
   manualadd:()=>{const name=document.getElementById('mname').value.trim();if(!name)return toast('Indiquez le produit');const f=ui.form;
     L.addToStock({name,key:L.guessKey(name),qty:f.qty??1,unit:f.unit||'pc',place:f.place||'frigo',exp:document.getElementById('mexp').value||null,source:'main'});
     st.put('settings',{id:'touch',v:Date.now()});ui.form={};toast(name+' ajouté');go('stock');},
@@ -142,7 +142,7 @@ function stepper(key,delta){
   const [k,id]=key.split(':');
   if(k==='portions'){ui.portions=Math.max(1,(ui.portions??L.portionsFor())+delta);render(false);return;}
   if(k==='restes'){ui.restes=Math.max(0,(ui.restes||0)+delta);render(false);return;}
-  if(k==='mqty'){ui.form.qty=Math.max(1,(ui.form.qty??1)+delta);render(false);return;}
+  if(k==='mqty'){const u=ui.form.unit||ui.scanned?.unit;const step=['g','ml'].includes(u)?50:1;ui.form.qty=Math.max(step,(ui.form.qty??1)+delta*step);render(false);return;}
   if(k==='pq'){const p=st.get('products',id);const step=['g','ml'].includes(p.unit)?50:1;st.put('products',{...p,qty:Math.max(0,(p.qty??1)+delta*step),low:false});return;}
   if(k==='por'){const a=[...st.setting('portions',[4,3,3,3,4,3,3])];a[id]=Math.max(1,a[id]+delta);st.setSetting('portions',a);return;}
   if(k==='imp'){const x=ui.imported[id];const step=['g','ml'].includes(x.unit)?50:1;x.qty=Math.max(0,(x.qty??1)+delta*step);render(false);}

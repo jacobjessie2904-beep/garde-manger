@@ -23,7 +23,7 @@ SC.household=()=>{const sync=st.syncEnabled();return {nav:false,html:`
  ${Header('Notre foyer',{back:'welcome'})}
  <h1 class="display">On partage<br><span class="mute">le même stock.</span></h1>
  ${sync?`<div class="card"><h2>Premier de vous deux ?</h2><p class="sec">Crée le foyer, puis donne le code à ${L.other()}.</p>${Button('Créer notre foyer',{'data-act':'createhh'})}</div>
- <div class="card"><h2>${L.other()} l’a déjà créé ?</h2><label class="field"><span>Code du foyer</span><input class="input" id="hhcode" autocomplete="off" autocapitalize="characters" placeholder="ex. K7P2QX"></label>${Button('Rejoindre',{style:'secondary','data-act':'joinhh'})}</div>`
+ <div class="card"><h2>${L.other()} l’a déjà créé ?</h2><label class="field"><span>Code du foyer</span><input class="input" id="hhcode" autocomplete="off" autocapitalize="characters" placeholder="ex. K7P2QX" value="${esc(sessionStorage.getItem('gm-join')||'')}"></label>${Button('Rejoindre',{style:'secondary','data-act':'joinhh'})}</div>`
  :Banner('info','Mode téléphone seul','La base partagée n’est pas encore branchée : tes données restent sur ce téléphone. On pourra les envoyer dans le foyer plus tard.')+Button('Continuer',{'data-go':'stockstart'})}`}};
 
 SC.stockstart=()=>{const sel=new Set(ui.init);return {nav:false,html:`
@@ -32,6 +32,17 @@ SC.stockstart=()=>{const sel=new Set(ui.init);return {nav:false,html:`
  <p class="sec">Touchez ce que vous avez. Les quantités se règlent ensuite dans Stock. Vous pourrez aussi scanner les codes-barres.</p>
  <div class="chips">${COMMON.map(k=>`<button class="chip ${sel.has(k)?'on':''}" aria-pressed="${sel.has(k)}" data-act="initpick" data-v="${k}">${sel.has(k)?icon('check',16):''}${esc(L.ingName(k))}</button>`).join('')}</div>
  ${Sticky(Button(sel.size?`Ajouter ${pluralize(sel.size,'produit')}`:'Passer',{'data-act':'initdone'}))}`}};
+
+SC.hhcode=()=>{const {code}=st.household();return {nav:false,html:`
+ ${Header('Notre foyer',{back:null})}
+ <h1 class="display">Le foyer est créé.<br><span class="mute">Envoie le code à ${L.other()}.</span></h1>
+ <div class="card xl" style="align-items:center;text-align:center">
+  <span class="caption">Code du foyer</span>
+  <div style="font:700 44px/1 var(--font);letter-spacing:.18em;font-variant-numeric:tabular-nums" aria-label="Code : ${esc((code||'').split('').join(' '))}">${esc(code||'—')}</div>
+  <div class="btns" style="width:100%">${Button('Partager',{icon:'share','data-act':'sharecode'})}${Button('Copier',{style:'secondary',icon:'doc','data-act':'copycode'})}</div>
+ </div>
+ <p class="sec">${L.other()} ouvre le lien reçu (le code se remplit tout seul) ou colle le code dans « Rejoindre ». Tu retrouves ce code dans Réglages.</p>
+ ${Sticky(Button('Continuer',{'data-go':'stockstart'}))}`}};
 
 /* ============ Accueil ============ */
 SC.home=()=>{const exp=L.expiringSoon();const p=L.portionsFor();const ot=L.other();
@@ -284,7 +295,7 @@ SC.profile=()=>{const por=st.setting('portions',[4,3,3,3,4,3,3]);const hh=st.hou
  <div class="card"><div class="between"><div class="who">${Avatar(st.me()[0])}<div><div class="strong">${esc(st.me())}</div><div class="caption">Sur ce téléphone</div></div></div>${Button('Changer',{style:'secondary',size:'m','data-act':'switchme'})}</div></div>
  <div class="card"><h2>Portions par soir</h2><p class="caption">3 = deux dîners + la lunchbox de Flo. 4 = + le déjeuner de Jessie en télétravail.</p>
   ${[1,2,3,4,5,6,0].map(d=>`<div class="between"><span>${L.DAYS[d]}</span>${Stepper(por[d],'por:'+d,{label:'Portions '+L.DAYS[d]})}</div>`).join('')}</div>
- <div class="card"><h2>Partage</h2>${st.syncEnabled()?(hh.id?`<div class="between"><span><span class="syncdot ${st.online?'on':''}"></span> ${st.online?'Synchronisé':'Hors ligne'}</span><span class="label-s">Code : ${esc(hh.code)}</span></div><p class="caption">Donnez ce code à ${L.other()} pour rejoindre le foyer.</p>`:Button('Créer ou rejoindre le foyer',{style:'secondary','data-go':'household'})):'<p class="sec">Base partagée pas encore branchée : les données restent sur ce téléphone.</p>'}</div>
+ <div class="card"><h2>Partage</h2>${st.syncEnabled()?(hh.id?`<div class="between"><span><span class="syncdot ${st.online?'on':''}"></span> ${st.online?'Synchronisé':'Hors ligne'}</span><span class="label-s">Code : ${esc(hh.code)}</span></div><p class="caption">Donnez ce code à ${L.other()} pour rejoindre le foyer.</p>${Button('Partager le code',{style:'secondary',icon:'share','data-act':'sharecode'})}`:Button('Créer ou rejoindre le foyer',{style:'secondary','data-go':'household'})):'<p class="sec">Base partagée pas encore branchée : les données restent sur ce téléphone.</p>'}</div>
  <div class="card"><div class="between"><div><div class="strong">Masquer les recettes d’exemple</div><div class="caption">Quand vos vraies recettes seront là</div></div>${Toggle(hidden,'Masquer les recettes d’exemple',{'data-act':'hidesamples'})}</div></div>
  <div class="card"><h2>Données</h2>${Button('Exporter (sauvegarde)',{style:'secondary','data-act':'export'})}${Button('Tout effacer sur ce téléphone',{style:'ghost','data-act':'reset'})}</div>
  <p class="caption" style="text-align:center">Garde-manger · version de test</p>`}};

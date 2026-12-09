@@ -33,6 +33,7 @@ function render(top){
 }
 st.onChange(()=>render(false));
 
+async function copy(t){try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}}
 /* ---------- toasts & feuilles ---------- */
 export function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
 function sheet(html){const d=document.createElement('div');d.className='scrim';d.dataset.close='1';d.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;document.body.appendChild(d);d.querySelector('button,input')?.focus();}
@@ -68,8 +69,12 @@ const ACT={
   setme:d=>{st.setMe(d.v);go(st.syncEnabled()&&!st.household().id?'household':L.products().length?'home':'stockstart');},
   switchme:()=>sheet(`<h2>Qui utilise ce téléphone ?</h2>${L.MEMBERS.map(m=>Button(m,{style:m===st.me()?'':'secondary','data-act':'setme2','data-v':m})).join('')}`),
   setme2:d=>{closeLayers();st.setMe(d.v);toast('Bonjour '+d.v);},
-  createhh:async()=>{try{const h=await st.createHousehold('Jessie & Flo');toast('Foyer créé · code '+h.join_code);go('stockstart');}catch(e){toast('Erreur : '+e.message);}},
-  joinhh:async()=>{const c=document.getElementById('hhcode').value;if(!c)return toast('Entrez le code');try{await st.joinHousehold(c);toast('Bienvenue dans le foyer !');go('home');}catch(e){toast('Code introuvable');}},
+  createhh:async()=>{try{const h=await st.createHousehold('Jessie & Flo');go('hhcode');}catch(e){toast('Erreur : '+e.message);}},
+  joinhh:async()=>{const c=document.getElementById('hhcode').value;if(!c)return toast('Entrez le code');try{await st.joinHousehold(c);sessionStorage.removeItem('gm-join');toast('Bienvenue dans le foyer !');go('home');}catch(e){toast('Code introuvable');}},
+  sharecode:async()=>{const {code}=st.household();const url=location.origin+location.pathname+'#/household/'+code;
+    const text=`Rejoins notre foyer sur Garde-manger : ouvre ${url} puis choisis ${L.other()}. Code : ${code}`;
+    if(navigator.share){try{await navigator.share({title:'Garde-manger',text});}catch(e){}}else{await copy(text);toast('Message copié, colle-le à '+L.other());}},
+  copycode:async()=>{await copy(st.household().code);toast('Code copié');},
   initpick:d=>{const i=ui.init.indexOf(d.v);i<0?ui.init.push(d.v):ui.init.splice(i,1);render(false);},
   initdone:()=>{for(const k of ui.init)L.addToStock({key:k,qty:{g:500,boîte:2,pc:2}[L.ingUnit(k)]??1});st.put('settings',{id:'onboarded',v:true});if(ui.init.length)toast(ui.init.length+' produits ajoutés');ui.init=[];go('home');},
   nextidea:()=>{ui.tonightIdx=(ui.tonightIdx||0)+1;render(true);},
@@ -213,6 +218,7 @@ function parseInvoiceText(text){const skip=/total|tva|livraison|sous-total|factu
 
 /* ---------- démarrage ---------- */
 [route,params]=parse();
+if(route==='household'&&params[0]){sessionStorage.setItem('gm-join',params[0].toUpperCase());}
 if(!st.me())location.hash='#/welcome';
 render(true);
 st.startSync();

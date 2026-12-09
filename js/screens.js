@@ -38,6 +38,8 @@ SC.home=()=>{const exp=L.expiringSoon();const p=L.portionsFor();const ot=L.other
  const mine=L.picksOf(st.me()).length,theirs=L.picksOf(ot).length;
  const all=L.recipes().map(r=>({r,a:L.availability(r,3)}));const doable=all.filter(x=>!x.a.missing.length).length;
  const expKeys=new Set(exp.map(x=>x.key));const usingExp=all.filter(x=>x.a.items.some(i=>expKeys.has(i.key)&&i.status!=='missing')).length;
+ const seen=new Set();const toRate=st.all('cooked').sort((x,y)=>y.at-x.at).filter(c=>Date.now()-c.at<14*864e5&&!L.reactionOf(c.recipe)&&!seen.has(c.recipe)&&seen.add(c.recipe)).map(c=>L.recipe(c.recipe)).filter(Boolean)[0];
+ const discover=L.recipes().filter(r=>!L.reactionOf(r.id)&&!st.all('cooked').some(c=>c.recipe===r.id)).sort((x,y)=>(L.reactionOf(y.id,ot)==='love'?2:L.reactionOf(y.id,ot)==='like'?1:0)-(L.reactionOf(x.id,ot)==='love'?2:L.reactionOf(x.id,ot)==='like'?1:0)).slice(0,8);
  const reminders=(st.setting('pendingReview',null)?1:0)+(Date.now()-st.setting('lastCheck',0)>6*864e5&&L.products().length?1:0)+(exp.length?1:0);
  return {active:'home',html:`
  <header class="header"><div><div class="caption">${esc(today().replace(/^./,c=>c.toUpperCase()))}</div><h1>${greet()} ${esc(st.me())}</h1></div>
@@ -48,18 +50,20 @@ SC.home=()=>{const exp=L.expiringSoon();const p=L.portionsFor();const ot=L.other
    ${TimeCard('Oui','45 min et +','ok','fire',{'data-go':'tonight/long'})}
    ${TimeCard('Un peu','~25 min','hi','clock',{'data-go':'tonight/mid'})}
    ${TimeCard('Pas du tout','15 min ou restes','al','pot',{'data-go':'quick'})}
-  </div></section>
- ${SectionHeader('À consommer vite',exp.length?pluralize(exp.length,'produit'):null,{'data-go':'stock'})}
- <div class="card">${exp.length?`<div class="chips">${exp.slice(0,6).map((x,i)=>Chip(`${x.name} · ${L.daysLeft(x)<=0?'aujourd’hui':L.daysLeft(x)+' j'}`,{state:i===0?'on':''})).join('')}</div>
-  ${usingExp?`<button class="link" style="text-align:left;padding-bottom:0" data-go="tonight/long">${pluralize(usingExp,'recette')} de la réserve ${usingExp>1?'les utilisent':'les utilise'} ›</button>`:''}`
-  :'<p class="sec">Rien d’urgent. Ajoutez les dates limites dans Stock pour être prévenus.</p>'}</div>
+ </div></section>
+ ${toRate?Banner('tip',`C’était comment, ${toRate.title} ?`,'Ton avis améliore les propositions.',{icon:'star',action:Button('Noter',{size:'m','data-go':'review/'+toRate.id})}):''}
  ${SectionHeader('À faire')}
  <div class="list">
   <button class="task" data-go="pick" style="${mine<14?'box-shadow:inset 0 0 0 2px var(--bg-inverse)':''}">${icon('shopping-cart',24)}<span class="grow"><b class="strong" style="display:block">Préparer mes courses</b><span class="caption">${ot} ${theirs>=14?'a fini ✓':theirs+'/14'} · toi ${mine}/14</span></span>${icon('chevron-right',20)}</button>
   ${doable<3?`<button class="task" data-go="courses">${icon('fridge',24)}<span class="grow"><b class="strong" style="display:block">Plus beaucoup de frais</b><span class="caption">De quoi faire ${pluralize(doable,'dîner')} · courses de frais</span></span>${icon('chevron-right',20)}</button>`:''}
  </div>
+ ${discover.length?SectionHeader('Vous aimerez peut-être','Découvrir',{'data-go':'discover'})+`<div class="hscroll">${discover.map(r=>RecipeTile(r,{'data-go':'recipe/'+r.id,metas:[['clock',r.time+' min'],r.cuisine?['sparkles',r.cuisine]:null]})).join('')}</div>`:''}
  ${SectionHeader('En un coup d’œil')}
- <div class="row">${StatTile(pluralize(all.length,'recette'),`Réserve · ${doable} faisable${doable>1?'s':''} ce soir`,'book-open',{'data-go':'recipes'})}</div>`}};
+ <div class="row">${StatTile(pluralize(all.length,'recette'),`Réserve · ${doable} faisable${doable>1?'s':''} ce soir`,'book-open',{'data-go':'recipes'})}</div> ${SectionHeader('À consommer vite',exp.length?pluralize(exp.length,'produit'):null,{'data-go':'stock'})}
+ <div class="card">${exp.length?`<div class="chips">${exp.slice(0,6).map((x,i)=>Chip(`${x.name} · ${L.daysLeft(x)<=0?'aujourd’hui':L.daysLeft(x)+' j'}`,{state:i===0?'on':''})).join('')}</div>
+  ${usingExp?`<button class="link" style="text-align:left;padding-bottom:0" data-go="tonight/long">${pluralize(usingExp,'recette')} de la réserve ${usingExp>1?'les utilisent':'les utilise'} ›</button>`:''}`
+  :'<p class="sec">Rien d’urgent. Ajoutez les dates limites dans Stock pour être prévenus.</p>'}</div>
+`}};
 
 /* ============ Ce soir ============ */
 SC.tonight=([time='mid'])=>{const list=L.propose(time);const i=(ui.tonightIdx||0)%Math.max(list.length,1);const top=list[i];
@@ -117,14 +121,14 @@ SC.done=([id])=>{const r=L.recipe(id);const log=ui.consumed||[];return {nav:fals
  <p class="caption" style="text-align:center">On vous demandera votre avis la prochaine fois que vous ouvrirez l’app.</p>
  ${Sticky(Button('Terminer',{'data-act':'closedone','data-id':r?.id}))}`}};
 
-SC.review=()=>{const pend=st.setting('pendingReview',null);const r=pend&&L.recipe(pend.recipe);if(!r)return SC.home();
+SC.review=([id])=>{const pend=st.setting('pendingReview',null);const r=L.recipe(id||pend?.recipe);if(!r)return SC.home();
  const theirs=L.reactionOf(r.id,L.other());return {nav:false,html:`
  ${Header('Le dernier repas',{back:'home'})}
  ${RecipeCard(r,{metas:[['clock',r.time+' min']]})}
  <h1 class="display">C’était<br><span class="mute">comment ?</span></h1>
  ${Reactions(L.reactionOf(r.id),{'data-id':r.id})}
  <p class="caption">${L.other()} : ${theirs?L.RX[theirs][0]:'pas encore d’avis'}</p>
- ${Sticky(Button('Valider',{'data-act':'closereview'}))}`}};
+ ${Sticky(Button('Valider',{'data-act':'closereview','data-id':r.id}))}`}};
 
 /* ============ Recettes ============ */
 const recTabs=cur=>Segmented([['recipes','Nos recettes'],['discover','Découvrir'],['favs','Favoris']],cur,{'data-act':'gotab'});

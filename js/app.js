@@ -87,7 +87,7 @@ const ACT={
     st.put('cooked',{recipe:r.id,portions:p,at:Date.now()});go('done/'+r.id);},
   closedone:d=>{if(ui.restes>0){const r=L.recipe(d.id);const exp=new Date(Date.now()+3*864e5).toISOString().slice(0,10);st.put('products',{name:r.title,qty:ui.restes,unit:'portion',place:'restes',exp},{silent:true});}
     st.put('settings',{id:'pendingReview',v:{recipe:d.id,at:Date.now()}});go('home');toast('Bon appétit !');},
-  closereview:()=>{st.setSetting('pendingReview',null);toast('Merci ! Les propositions s’ajustent.');go('home');},
+  closereview:d=>{const pd=st.setting('pendingReview',null);if(!pd||pd.recipe===d.id)st.setSetting('pendingReview',null);toast('Merci ! Les propositions s’ajustent.');go('home');},
   eatleft:d=>{const p=st.get('products',d.id);st.put('products',{...p,qty:Math.max(0,(p.qty||1)-1)});toast('Bon appétit ! 1 portion retirée');},
   gotab:d=>go(d.v),rf:d=>{ui.tab.rf=d.v;render(false);},place:d=>{ui.tab.place=d.v;render(false);},shop:d=>{ui.tab.shop=d.v;render(false);},
   fab:()=>dial(),

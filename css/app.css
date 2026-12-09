@@ -35,7 +35,7 @@ p{margin:0}
 .grow{flex:1}
 .wrap{flex-wrap:wrap}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.hscroll{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory}
+.hscroll{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory;scroll-padding:0 16px}
 .hscroll>*{scroll-snap-align:start;flex:none}
 
 /* ---------- en-tête ---------- */

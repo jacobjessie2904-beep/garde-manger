@@ -34,23 +34,32 @@ SC.stockstart=()=>{const sel=new Set(ui.init);return {nav:false,html:`
  ${Sticky(Button(sel.size?`Ajouter ${pluralize(sel.size,'produit')}`:'Passer',{'data-act':'initdone'}))}`}};
 
 /* ============ Accueil ============ */
-SC.home=()=>{const exp=L.expiringSoon();const left=L.leftovers();const p=L.portionsFor();
- const pend=st.setting('pendingReview',null);const myPicks=L.picksOf(st.me()).length;const lastCheck=st.setting('lastCheck',0);const needCheck=Date.now()-lastCheck>6*864e5&&L.products().length>0;
+SC.home=()=>{const exp=L.expiringSoon();const p=L.portionsFor();const ot=L.other();
+ const mine=L.picksOf(st.me()).length,theirs=L.picksOf(ot).length;
+ const all=L.recipes().map(r=>({r,a:L.availability(r,3)}));const doable=all.filter(x=>!x.a.missing.length).length;
+ const expKeys=new Set(exp.map(x=>x.key));const usingExp=all.filter(x=>x.a.items.some(i=>expKeys.has(i.key)&&i.status!=='missing')).length;
+ const reminders=(st.setting('pendingReview',null)?1:0)+(Date.now()-st.setting('lastCheck',0)>6*864e5&&L.products().length?1:0)+(exp.length?1:0);
  return {active:'home',html:`
- <header class="header"><div class="who">${Avatar(st.me()[0],{'data-go':'profile','aria-label':'Mon profil'})}<div><div class="caption">${greet()}</div><div class="strong">${esc(st.me())}</div></div></div>${IconButton('bell','Rappels',{'data-go':'notifs',dot:!!(pend||needCheck||exp.length)})}</header>
- <h1 class="display">Du temps pour cuisiner<br><span class="mute">ce soir ?</span></h1>
- <div class="stack">
-  ${TimeCard('Oui','30 min et plus','ok','fire',{'data-go':'tonight/long'})}
-  ${TimeCard('Un peu','20 à 30 min','hi','clock',{'data-go':'tonight/mid'})}
-  ${TimeCard('Pas du tout',left.length?`${pluralize(left.reduce((a,x)=>a+x.qty,0),'portion')} de restes ou 15 min`:'15 min ou moins','al','pot',{'data-go':'quick'})}
+ <header class="header"><div><div class="caption">${esc(today().replace(/^./,c=>c.toUpperCase()))}</div><h1>${greet()} ${esc(st.me())}</h1></div>
+  <div class="row" style="gap:8px">${IconButton('bell',reminders?`Rappels, ${reminders} nouveaux`:'Rappels',{'data-go':'notifs',dot:!!reminders})}${Avatar(st.me()[0],{'data-go':'profile','aria-label':'Mon profil'})}</div></header>
+ <section class="card" aria-labelledby="qtime"><h2 id="qtime" class="title-l">Tu as le temps ce soir ?</h2>
+  <p class="caption">${p} portions : vos 2 dîners + la lunchbox de Flo${p>3?' + ton déjeuner de télétravail':''}</p>
+  <div class="tc">
+   ${TimeCard('Oui','45 min et +','ok','fire',{'data-go':'tonight/long'})}
+   ${TimeCard('Un peu','~25 min','hi','clock',{'data-go':'tonight/mid'})}
+   ${TimeCard('Pas du tout','15 min ou restes','al','pot',{'data-go':'quick'})}
+  </div></section>
+ ${SectionHeader('À consommer vite',exp.length?pluralize(exp.length,'produit'):null,{'data-go':'stock'})}
+ <div class="card">${exp.length?`<div class="chips">${exp.slice(0,6).map((x,i)=>Chip(`${x.name} · ${L.daysLeft(x)<=0?'aujourd’hui':L.daysLeft(x)+' j'}`,{state:i===0?'on':''})).join('')}</div>
+  ${usingExp?`<button class="link" style="text-align:left;padding-bottom:0" data-go="tonight/long">${pluralize(usingExp,'recette')} de la réserve ${usingExp>1?'les utilisent':'les utilise'} ›</button>`:''}`
+  :'<p class="sec">Rien d’urgent. Ajoutez les dates limites dans Stock pour être prévenus.</p>'}</div>
+ ${SectionHeader('À faire')}
+ <div class="list">
+  <button class="task" data-go="pick" style="${mine<14?'box-shadow:inset 0 0 0 2px var(--bg-inverse)':''}">${icon('shopping-cart',24)}<span class="grow"><b class="strong" style="display:block">Préparer mes courses</b><span class="caption">${ot} ${theirs>=14?'a fini ✓':theirs+'/14'} · toi ${mine}/14</span></span>${icon('chevron-right',20)}</button>
+  ${doable<3?`<button class="task" data-go="courses">${icon('fridge',24)}<span class="grow"><b class="strong" style="display:block">Plus beaucoup de frais</b><span class="caption">De quoi faire ${pluralize(doable,'dîner')} · courses de frais</span></span>${icon('chevron-right',20)}</button>`:''}
  </div>
- <p class="caption">${p} portions ce soir${p>3?' (+1 pour le déjeuner de demain)':''} · ${esc(today())}</p>
- ${pend?Banner('tip','C’était comment, '+(L.recipe(pend.recipe)?.title||'le repas')+' ?','Ton avis améliore les propositions.',{action:Button('Noter',{size:'m','data-go':'review'})}):''}
- ${exp.length?`${SectionHeader('À consommer vite','Voir le stock',{'data-go':'stock'})}<div class="chips">${exp.slice(0,6).map(x=>Chip(`${x.name} · ${L.daysLeft(x)<=0?'aujourd’hui':L.daysLeft(x)+' j'}`,{state:L.daysLeft(x)<=1?'alert':'hi'})).join('')}</div>`:''}
- ${needCheck?Banner('info','Point stock de la semaine','2 minutes, un seul des deux suffit.',{icon:'fridge',action:Button('Faire',{size:'m','data-go':'stockcheck'})}):''}
- ${SectionHeader('Nos recettes','Tout voir',{'data-go':'recipes'})}
- <div class="hscroll">${L.propose('long').slice(0,6).map(({r})=>RecipeTile(r,{'data-go':'recipe/'+r.id})).join('')}</div>
- ${myPicks<14?Banner('info','Prochaines courses',`Tu as choisi ${myPicks}/14 recettes.`,{icon:'shopping-cart',action:Button('Choisir',{size:'m','data-go':'pick'})}):''}`}};
+ ${SectionHeader('En un coup d’œil')}
+ <div class="row">${StatTile(pluralize(all.length,'recette'),`Réserve · ${doable} faisable${doable>1?'s':''} ce soir`,'book-open',{'data-go':'recipes'})}</div>`}};
 
 /* ============ Ce soir ============ */
 SC.tonight=([time='mid'])=>{const list=L.propose(time);const i=(ui.tonightIdx||0)%Math.max(list.length,1);const top=list[i];
@@ -159,6 +168,7 @@ SC.stock=()=>{const place=ui.tab.place||'all';let ps=L.products().filter(p=>(p.q
  ps.sort((a,b)=>(L.daysLeft(a)??999)-(L.daysLeft(b)??999)||a.name.localeCompare(b.name));
  const exp=L.expiringSoon().length;const out=L.products().filter(p=>L.level(p)!=='ok').length;
  return {active:'stock',fab:true,html:`
+ ${Date.now()-st.setting('lastCheck',0)>6*864e5&&L.products().length?Banner('info','Point stock de la semaine','2 min · un seul des deux suffit',{icon:'bell',action:Button('Faire',{size:'m','data-go':'stockcheck'})}):''}
  ${TitleHeader('Stock',pluralize(L.products().filter(p=>(p.qty??1)>0).length,'produit'),IconButton('check-circle','Point stock',{'data-go':'stockcheck'}))}
  ${Search('Rechercher dans le stock…',ui.q,{'data-input':'q'})}
  ${L.products().length?`<div class="row">${StatTile(exp,'à consommer vite','clock',{tone:exp?'al':'','data-act':'place','data-v':'all'})}${StatTile(out,'bas ou épuisés','warn',{'data-go':'courses'})}</div>`:''}

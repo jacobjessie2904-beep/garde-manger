@@ -125,6 +125,11 @@ textarea.input{min-height:120px;resize:vertical}
 .t-hi .ill{background:var(--accent-highlight-soft);color:var(--accent-highlight-ink)}
 .t-al .ill{background:var(--status-alert-soft);color:var(--status-alert)}
 
+.tc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tc .timecard{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 8px;min-height:132px;background:var(--bg-subtle)}
+.tc .timecard>svg{display:none}
+.tc .timecard .ill{width:52px;height:52px}
+
 /* ---------- Reaction ---------- */
 .reactions{display:flex;justify-content:space-between;gap:4px}
 .reaction{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0;font:var(--t-caption);color:var(--text-primary);flex:1}

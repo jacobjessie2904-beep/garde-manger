@@ -18,6 +18,9 @@ export function recipes(){const mine=st.all('recipes');const ids=new Set(mine.ma
   const hidden=new Set(st.setting('hiddenSamples',[]));
   return [...mine,...RECIPES.filter(r=>!ids.has(r.id)&&!hidden.has(r.id))];}
 export const recipe=id=>recipes().find(r=>r.id===id);
+// « Nos recettes » (la réserve) = recettes aimées par l'un de nous dans Découvrir, ou ajoutées par nous.
+export const inReserve=r=>!r.sample&&!RECIPES.some(x=>x.id===r.id)||MEMBERS.some(m=>['like','love'].includes(reactionOf(r.id,m)));
+export const reserve=()=>recipes().filter(inReserve);
 
 /* portions : dim → sam. 3 par défaut, 4 le jeudi et le dimanche */
 export const DAYS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
@@ -48,7 +51,7 @@ export function lastCooked(id){return st.all('cooked').filter(c=>c.recipe===id).
 export function propose(time){
   const max=time==='long'?999:time==='mid'?30:15;
   const exp=new Set(expiringSoon().map(p=>p.key));
-  return recipes().filter(r=>r.time<=max).map(r=>{const a=availability(r,portionsFor());
+  return reserve().filter(r=>r.time<=max).map(r=>{const a=availability(r,portionsFor());
     let s=-a.missing.length*8;
     for(const m of MEMBERS){const v=reactionOf(r.id,m);if(v)s+=RX[v][2]*2;}
     const usesExp=a.items.filter(i=>exp.has(i.key)).map(i=>i.name);s+=usesExp.length*6;

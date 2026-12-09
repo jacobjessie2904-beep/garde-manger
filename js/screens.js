@@ -36,7 +36,7 @@ SC.stockstart=()=>{const sel=new Set(ui.init);return {nav:false,html:`
 /* ============ Accueil ============ */
 SC.home=()=>{const exp=L.expiringSoon();const p=L.portionsFor();const ot=L.other();
  const mine=L.picksOf(st.me()).length,theirs=L.picksOf(ot).length;
- const all=L.recipes().map(r=>({r,a:L.availability(r,3)}));const doable=all.filter(x=>!x.a.missing.length).length;
+ const all=L.reserve().map(r=>({r,a:L.availability(r,3)}));const doable=all.filter(x=>!x.a.missing.length).length;
  const expKeys=new Set(exp.map(x=>x.key));const usingExp=all.filter(x=>x.a.items.some(i=>expKeys.has(i.key)&&i.status!=='missing')).length;
  const seen=new Set();const toRate=st.all('cooked').sort((x,y)=>y.at-x.at).filter(c=>Date.now()-c.at<14*864e5&&!L.reactionOf(c.recipe)&&!seen.has(c.recipe)&&seen.add(c.recipe)).map(c=>L.recipe(c.recipe)).filter(Boolean)[0];
  const discover=L.recipes().filter(r=>!L.reactionOf(r.id)&&!st.all('cooked').some(c=>c.recipe===r.id)).sort((x,y)=>(L.reactionOf(y.id,ot)==='love'?2:L.reactionOf(y.id,ot)==='like'?1:0)-(L.reactionOf(x.id,ot)==='love'?2:L.reactionOf(x.id,ot)==='like'?1:0)).slice(0,8);
@@ -68,7 +68,7 @@ SC.home=()=>{const exp=L.expiringSoon();const p=L.portionsFor();const ot=L.other
 /* ============ Ce soir ============ */
 SC.tonight=([time='mid'])=>{const list=L.propose(time);const i=(ui.tonightIdx||0)%Math.max(list.length,1);const top=list[i];
  const label={long:'« Oui »',mid:'« Un peu »'}[time];
- if(!top)return {active:'home',html:`${Header('Ce soir · '+label,{back:'home'})}<div class="empty">${icon('book-open',32)}<p>Aucune recette pour ce temps-là.</p>${Button('Ajouter des recettes',{style:'secondary','data-go':'recipes'})}</div>`};
+ if(!top)return {active:'home',html:`${Header('Ce soir · '+label,{back:'home'})}<div class="empty">${icon('book-open',32)}<p>${L.reserve().length?'Aucune de nos recettes ne tient dans ce temps-là.':'Nos recettes est vide : aimez des recettes dans Découvrir pour recevoir des propositions.'}</p>${Button('Découvrir des recettes',{style:'secondary','data-go':'discover'})}</div>`};
  const {r,a,usesExp}=top;const why=usesExp.length?`Utilise ${usesExp.slice(0,2).join(' et ')} à consommer vite.`:a.missing.length?`Il manque ${a.missing.map(m=>m.name).slice(0,3).join(', ')}.`:'Tout est dans le stock.';
  const others=list.filter((_,j)=>j!==i).slice(0,3);
  return {active:'home',html:`
@@ -132,16 +132,16 @@ SC.review=([id])=>{const pend=st.setting('pendingReview',null);const r=L.recipe(
 
 /* ============ Recettes ============ */
 const recTabs=cur=>Segmented([['recipes','Nos recettes'],['discover','Découvrir'],['favs','Favoris']],cur,{'data-act':'gotab'});
-SC.recipes=()=>{const f=ui.tab.rf||'all';let list=L.recipes().map(r=>({r,a:L.availability(r,3)}));
+SC.recipes=()=>{const f=ui.tab.rf||'all';const res=L.reserve();let list=res.map(r=>({r,a:L.availability(r,3)}));
  if(ui.q)list=list.filter(x=>L.norm(x.r.title).includes(L.norm(ui.q)));
  if(f==='ok')list=list.filter(x=>!x.a.missing.length);if(f==='fast')list=list.filter(x=>x.r.time<=25);
  return {active:'recipes',html:`
- ${TitleHeader('Recettes',pluralize(L.recipes().length,'recette'),IconButton('plus','Ajouter une recette',{'data-go':'addrecipe'}))}
+ ${TitleHeader('Recettes',res.length?pluralize(res.length,'recette')+' dans nos recettes':'Nos recettes',IconButton('plus','Ajouter une recette',{'data-go':'addrecipe'}))}
  ${recTabs('recipes')}
- ${Search('Rechercher une recette…',ui.q,{'data-input':'q'})}
+ ${!res.length?`<div class="empty">${icon('heart',40)}<p class="strong">Nos recettes est encore vide</p><p>Les recettes que vous aimez dans Découvrir (« J’aime » ou « Coup de cœur ») arrivent ici.</p>${Button('Découvrir des recettes',{'data-go':'discover'})}</div>`:`${Search('Rechercher une recette…',ui.q,{'data-input':'q'})}
  <div class="chips">${[['all','Toutes'],['ok','Faisables maintenant'],['fast','Rapides']].map(([v,l])=>Chip(l,{as:'button',state:f===v?'on':'','data-act':'rf','data-v':v,'aria-pressed':f===v})).join('')}</div>
  ${list.length?`<div class="grid2">${list.map(({r,a})=>RecipeTile(r,{'data-go':'recipe/'+r.id,metas:[['clock',r.time+' min'],a.missing.length?['shopping-cart','manque '+a.missing.length]:['check','en stock']]})).join('')}</div>`:'<div class="empty">Aucune recette ne correspond.</div>'}
- ${L.recipes().some(r=>r.sample)?Banner('info','Recettes d’exemple','Elles servent à tester l’app et seront remplacées par vos recettes.'):''}`}};
+ `}`}};
 
 SC.discover=()=>{const pool=L.recipes().filter(r=>!L.reactionOf(r.id));const r=pool[0];
  return {active:'recipes',html:`

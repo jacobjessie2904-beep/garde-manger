@@ -3,7 +3,7 @@
 // La clé IA reste ici, côté serveur : secret GEMINI_API_KEY (Edge Functions → Secrets).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-2.5-flash";
+const MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 
 // Vérifie que l'appel vient d'une personne connectée à l'app (marche avec les nouvelles clés Supabase).
 async function signedIn(req: Request) {

@@ -1,5 +1,5 @@
 // Service worker : l'app s'ouvre même sans réseau (fichiers de l'app en cache, données en local).
-const V='gm-v4';
+const V='gm-v5';
 const CORE=['./','./index.html','./css/tokens.css','./css/app.css','./js/app.js','./js/store.js','./js/logic.js','./js/screens.js','./js/ui.js','./js/icons.js','./js/data.js','./js/config.js','./manifest.webmanifest','./icons/icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))));self.clients.claim();});

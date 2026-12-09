@@ -31,6 +31,8 @@ export const ING={
   feuilles_riz:['Feuilles de riz','epicerie','pc'],chou:['Chou blanc','legumes','g'],chou_rouge:['Chou rouge','legumes','g'],oignon_nouveau:['Oignon nouveau','legumes','pc'],
   huile_sesame:['Huile de sésame','condiments','cc'],piment:['Piment frais','legumes','pc'],tamari:['Sauce tamari','condiments','cs'],fumee_liquide:['Fumée liquide','condiments','goutte'],
   sauce_bbq:['Sauce barbecue','condiments','cs'],gingembre_poudre:['Gingembre en poudre','condiments','cc'],ail_poudre:['Ail en poudre','condiments','cc'],fromage:['Fromage râpé','frais','g'],
+  nouilles_ramen:['Nouilles ramen','epicerie','portion'],bouillon_legumes:['Bouillon de légumes','epicerie','l'],miso:['Pâte miso','condiments','cs'],
+  tofu_soyeux:['Tofu soyeux','frais','bloc'],shiitake:['Shiitake','legumes','g'],wakame:['Algue wakame séchée','epicerie','g'],nori:['Feuilles de nori','epicerie','pc'],
 };
 
 export const RECIPES=[
@@ -136,6 +138,27 @@ export const RECIPES=[
    {t:'Ajoutez la garniture : fromage, légumes, herbes.',ing:['fromage','herbes']},
    {t:'Pliez en demi-lune et laissez cuire jusqu’à ce que l’œuf soit pris.',timer:180},
    {t:'Retournez pour dorer l’autre face. Servez avec une salade verte et, si vous voulez, sauce soja, sriracha ou sauce yaourt.',timer:120,ing:['salade']}]},
+ {id:'ramen-miso',title:'Ramen au miso, tofu soyeux & shiitake',photo:ph('photo-1612927601601-6638404737ce'),time:20,cuisine:'Japonaise',serves:2,
+  source:'https://toulousesakeclub.com/smartblog/212_recettes-ramen-maison.html',
+  desc:'Bouillon de légumes au miso, nouilles, tofu soyeux, carotte, épinards et shiitake.',
+  note:'Prenez un bouillon de légumes (pas un dashi à la bonite, qui contient du poisson). La source ne donne ni temps ni quantité de shiitake : 20 min et 100 g sont des estimations.',
+  ing:[['nouilles_ramen',2],['bouillon_legumes',1],['miso',2],['tofu_soyeux',1],['carotte',1],['epinards',50],['shiitake',100],['oignon_nouveau',1],['wakame',5],['sesame',1]],
+  steps:[{t:'Émincez finement la carotte et les shiitake, ciselez l’oignon nouveau, coupez le tofu soyeux en cubes.',ing:['carotte','shiitake','oignon_nouveau','tofu_soyeux']},
+   {t:'Portez le bouillon de légumes à ébullition, ajoutez carotte et shiitake et laissez frémir.',timer:300,ing:['bouillon_legumes']},
+   {t:'Diluez le miso dans une louche de bouillon chaud, puis reversez dans la casserole. Ne faites plus bouillir.',ing:['miso']},
+   {t:'Faites cuire les nouilles selon le paquet, égouttez et rincez à l’eau froide.',timer:240,ing:['nouilles_ramen']},
+   {t:'Répartissez les nouilles dans deux bols, versez le bouillon, ajoutez tofu, épinards, wakame et oignon nouveau. Parsemez de sésame et servez aussitôt.',ing:['epinards','wakame','sesame']}]},
+ {id:'ramen-shoyu-vege',title:'Ramen shoyu végé, œuf & nori',photo:null,time:25,cuisine:'Japonaise',serves:2,adapted:true,
+  source:'https://toulousesakeclub.com/smartblog/212_recettes-ramen-maison.html',
+  desc:'Version végétarienne du ramen au bouillon de poulet : bouillon de légumes, tofu doré à la place du poulet, œuf dur, nori.',
+  note:'Recette adaptée : la source utilise du bouillon et du poulet. Les quantités de sauce soja, huile de sésame et gingembre ne sont pas données : ce sont des estimations.',
+  ing:[['nouilles_ramen',2],['bouillon_legumes',1],['tofu',150],['oeufs',2],['oignon_nouveau',1],['nori',1],['soja',2],['huile_sesame',1],['gingembre',2]],
+  steps:[{t:'Faites cuire les œufs durs, puis refroidissez-les et écalez-les.',timer:540,ing:['oeufs']},
+   {t:'Coupez le tofu en tranches fines et faites-le dorer à la poêle.',timer:360,ing:['tofu']},
+   {t:'Portez le bouillon de légumes à ébullition avec le gingembre râpé.',ing:['bouillon_legumes','gingembre']},
+   {t:'Faites cuire les nouilles selon le paquet, égouttez et rincez à l’eau froide.',timer:240,ing:['nouilles_ramen']},
+   {t:'Répartissez bouillon et nouilles dans deux bols. Ajoutez le tofu, les œufs coupés en deux, l’oignon nouveau ciselé et la nori en lanières.',ing:['oignon_nouveau','nori']},
+   {t:'Assaisonnez avec la sauce soja et l’huile de sésame, goûtez, servez très chaud.',ing:['soja','huile_sesame']}]},
 ];
 
 // Photos d'exemple supplémentaires (Unsplash, licence libre) pour les recettes ajoutées plus tard.

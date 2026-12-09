@@ -4,6 +4,16 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-2.5-flash";
+
+// Vérifie que l'appel vient d'une personne connectée à l'app (marche avec les nouvelles clés Supabase).
+async function signedIn(req: Request) {
+  const auth = req.headers.get("authorization") ?? "";
+  const apikey = req.headers.get("apikey") ?? "";
+  if (!auth.startsWith("Bearer ") || !apikey) return false;
+  const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/user`, { headers: { Authorization: auth, apikey } });
+  return r.ok;
+}
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -36,6 +46,9 @@ Stock actuel : ${JSON.stringify(b.stock ?? [])}`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (!(await signedIn(req))) {
+    return new Response(JSON.stringify({ error: "non connecté" }), { status: 401, headers: { ...cors, "Content-Type": "application/json" } });
+  }
   try {
     const brief = await req.json();
     const key = Deno.env.get("GEMINI_API_KEY");

@@ -132,7 +132,7 @@ export function briefForAI(time){const P=tasteProfile();const max=time==='long'?
   const stock=products().filter(p=>(p.qty??1)>0&&p.place!=='restes').sort((a,b)=>(daysLeft(a)??99)-(daysLeft(b)??99)).map(p=>`${p.name}${p.qty!=null?' ('+fmtQty(p.qty,p.unit)+')':''}${daysLeft(p)!==null&&daysLeft(p)<=3?' [à consommer vite]':''}`);
   return {maxMinutes:max,portions:portionsFor(),stock:stock.slice(0,60),liked:P.liked.slice(0,12),disliked:P.disliked.slice(0,8),lovedCuisines:P.lovedCuisines,lovedIngredients:P.lovedIngs,avoidIngredients:P.avoidIngs,
     recentlyCooked:st.all('cooked').sort((a,b)=>b.at-a.at).slice(0,5).map(c=>recipe(c.recipe)?.title).filter(Boolean),known:recipes().map(r=>r.title).slice(0,80)};}
-export function fromAI(g){const ing=(g.ingredients||[]).map(i=>{const key=guessKey(i.name);const u=i.unit||(key?ingUnit(key):'pc');
+export function fromAI(g){const ing=(g.ingredients||[]).filter(i=>!/^(eau|sel|poivre|sel et poivre)$/i.test(norm(i.name))).map(i=>{const key=guessKey(i.name);const u=i.unit||(key?ingUnit(key):'pc');
     return key&&ING[key][2]===u?[key,Number(i.qty)||1]:[key||('x_'+norm(i.name).replace(/\W+/g,'_')),Number(i.qty)||1,u,key?undefined:i.name];});
   return {id:'gen-'+Date.now().toString(36),title:g.title,time:Number(g.minutes)||30,cuisine:g.cuisine||null,serves:Number(g.portions)||portionsFor(),desc:g.description||'',
     generated:true,draft:true,photo:null,note:'Recette inventée par l’IA à partir de vos goûts et de votre stock : quantités et temps à vérifier en cuisinant.',

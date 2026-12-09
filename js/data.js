@@ -36,7 +36,7 @@ export const ING={
   harissa:['Harissa','condiments','cc'],nigelle:['Graines de nigelle','condiments','pincée'],lait_soja:['Lait de soja','epicerie','ml'],vinaigre_riz:['Vinaigre de riz','condiments','cs'],
   miel:['Miel','epicerie','cc'],sriracha:['Sriracha','condiments','cc'],champignons:['Champignons','legumes','g'],tahini:['Tahini (purée de sésame)','epicerie','cs'],
   edamame:['Edamame','surgeles','g'],huile_pimentee:['Huile pimentée','condiments','cc'],nouilles_riz:['Nouilles de riz','epicerie','g'],cacahuetes:['Cacahuètes grillées','epicerie','g'],
-  sirop_erable:['Sirop d’érable','epicerie','cs'],
+  sirop_erable:['Sirop d’érable','epicerie','cs'],sucre:['Sucre','epicerie','cc'],
 };
 
 const PHOTO_PADSEE=ph('photo-1672842035316-d21a9a5614d1');

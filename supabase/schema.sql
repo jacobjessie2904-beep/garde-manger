@@ -2,8 +2,6 @@
 -- À coller dans Supabase → SQL Editor → New query → Run.
 -- Pré-requis : Authentication → Sign In / Providers → activer « Allow anonymous sign-ins ».
 
-create extension if not exists pgcrypto;
-
 create table if not exists households (
   id uuid primary key default gen_random_uuid(),
   name text not null default 'Foyer',
@@ -53,11 +51,12 @@ create policy ent_all on entries for all using (is_member(household)) with check
 -- Créer un foyer (renvoie le code à donner à l'autre personne)
 create or replace function create_household(p_name text) returns households
 language plpgsql security definer set search_path = public as $$
-declare h households; code text;
+declare h households; code text; alphabet text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
   loop
-    code := upper(substr(translate(encode(gen_random_bytes(6),'base64'),'+/=0O1IL','ABCDEFGH'),1,6));
+    code := '';
+    for i in 1..6 loop code := code || substr(alphabet, 1 + floor(random() * length(alphabet))::int, 1); end loop;
     exit when not exists(select 1 from households where join_code = code);
   end loop;
   insert into households(name, join_code) values (coalesce(p_name,'Foyer'), code) returning * into h;

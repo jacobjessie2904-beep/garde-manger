@@ -36,7 +36,9 @@ export const ING={
   harissa:['Harissa','condiments','cc'],nigelle:['Graines de nigelle','condiments','pincée'],lait_soja:['Lait de soja','epicerie','ml'],vinaigre_riz:['Vinaigre de riz','condiments','cs'],
   miel:['Miel','epicerie','cc'],sriracha:['Sriracha','condiments','cc'],champignons:['Champignons','legumes','g'],tahini:['Tahini (purée de sésame)','epicerie','cs'],
   edamame:['Edamame','surgeles','g'],huile_pimentee:['Huile pimentée','condiments','cc'],nouilles_riz:['Nouilles de riz','epicerie','g'],cacahuetes:['Cacahuètes grillées','epicerie','g'],
-  sirop_erable:['Sirop d’érable','epicerie','cs'],sucre:['Sucre','epicerie','cc'],
+  sirop_erable:['Sirop d’érable','epicerie','cs'],sucre:['Sucre','epicerie','cc'],beurre_vegetal:['Beurre végétal','frais','cs'],levure_nutritionnelle:['Levure nutritionnelle','epicerie','cs'],
+  oignon_poudre:['Oignon en poudre','condiments','cc'],tapioca:['Amidon de tapioca','epicerie','cs'],gluten_ble:['Gluten de blé','epicerie','g'],coco_aminos:['Coco aminos','condiments','cs'],
+  worcestershire_vegan:['Sauce Worcestershire végane','condiments','cs'],
 };
 
 const PHOTO_PADSEE=ph('photo-1672842035316-d21a9a5614d1');
@@ -231,6 +233,19 @@ export const RECIPES=[
    {t:'Avec le reste d’huile, faites sauter le brocoli 1 à 2 minutes, puis ajoutez poivron et carottes jusqu’à ce qu’ils soient tendres mais croquants. Réservez.',timer:240},
    {t:'Fouettez la sauce soja et le sirop d’érable, versez dans le wok, ajoutez les nouilles et mélangez. Remettez aromates et légumes et réchauffez en remuant.',timer:90,ing:['soja','sirop_erable']},
    {t:'Servez avec les cacahuètes concassées, la coriandre et un filet de citron vert.',ing:['cacahuetes','coriandre','citron_vert']}]},
+ {id:'roti-vegan-tofu-seitan',title:'Rôti vegan tofu & seitan, peau croustillante',photo:null,time:150,cuisine:'Fêtes',serves:6,
+  source:'https://www.instagram.com/veganbunnyelle/',
+  desc:'Rôti de tofu et gluten de blé, juteux dedans, enveloppé dans une étamine imbibée de bouillon puis glacé au beurre fumé pour une peau croustillante.',
+  note:'Méthode reconstituée : le post Instagram (veganbunnyelle) ne donne que les ingrédients, la recette complète est sur son site (lien dans sa bio). Les étapes, temps et températures suivent la méthode classique des rôtis de seitan : à vérifier. « Trempage d’étoile de fromage » = mauvaise traduction de « cheesecloth soak » : une étamine (gaze de cuisine) trempée dans le mélange. La sauce Worcestershire classique contient des anchois : prenez la version végane.',
+  ing:[['tofu',450],['beurre_vegetal',8],['soja',3],['bouillon_legumes',0.24],['levure_nutritionnelle',3],['ail_poudre',2],['oignon_poudre',2],['tapioca',2],['gluten_ble',190],['coco_aminos',1],['worcestershire_vegan',1],['paprika',1]],
+  steps:[{t:'Émiettez le tofu dans un robot. Ajoutez 2 c. à s. de beurre végétal, 2 c. à s. de sauce soja, 1 c. à s. de bouillon en poudre, 12 cl d’eau, la levure nutritionnelle, l’ail et l’oignon en poudre et l’amidon de tapioca. Mixez jusqu’à obtenir une pâte lisse.',ing:['tofu','levure_nutritionnelle','ail_poudre','oignon_poudre','tapioca']},
+   {t:'Ajoutez le gluten de blé et mixez environ 1 minute, jusqu’à ce qu’une boule de pâte élastique se forme. Ne pétrissez pas trop : le rôti deviendrait caoutchouteux.',timer:60,ing:['gluten_ble']},
+   {t:'Façonnez la pâte en un boudin bien serré.'},
+   {t:'Préparez le trempage : mélangez 2 c. à s. de beurre végétal fondu, 12 cl de bouillon de légumes et 1 c. à s. de sauce soja. Trempez-y une étamine (gaze de cuisine), essorez légèrement et enveloppez le rôti bien serré.',ing:['bouillon_legumes']},
+   {t:'Préparez le beurre assaisonné : 4 c. à s. de beurre végétal fondu, le coco aminos, la sauce Worcestershire végane, le paprika fumé et ½ c. à c. de sel.',ing:['coco_aminos','worcestershire_vegan','paprika']},
+   {t:'Enfournez à 180 °C. Badigeonnez de beurre assaisonné toutes les 20 minutes.',timer:3600},
+   {t:'Retirez l’étamine, badigeonnez une dernière fois et passez à 220 °C pour rendre la peau croustillante et glacée.',timer:900},
+   {t:'Laissez reposer 10 minutes avant de trancher.',timer:600}]},
 ];
 
 // Photos d'exemple supplémentaires (Unsplash, licence libre) pour les recettes ajoutées plus tard.

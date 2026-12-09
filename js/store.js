@@ -34,7 +34,7 @@ let sb=null,channel=null;export let online=false;
 export const syncEnabled=()=>!!(CONFIG.supabaseUrl&&CONFIG.supabaseAnonKey);
 async function client(){
   if(sb)return sb;
-  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.45.4');
+  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
   sb=createClient(CONFIG.supabaseUrl,CONFIG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true}});
   const {data:{session}}=await sb.auth.getSession();
   if(!session){const {error}=await sb.auth.signInAnonymously();if(error)throw error;}

@@ -79,6 +79,12 @@ end $$;
 
 grant execute on function create_household(text), join_household(text) to authenticated;
 
+-- Droits d'accès aux tables (les nouveaux projets Supabase ne les donnent plus automatiquement).
+-- Les règles de sécurité ci-dessus limitent toujours chaque personne à son foyer.
+grant usage on schema public to authenticated;
+grant select on households, members to authenticated;
+grant select, insert, update, delete on entries to authenticated;
+
 -- Temps réel : les changements d'un téléphone apparaissent sur l'autre.
 do $$ begin
   alter publication supabase_realtime add table entries;

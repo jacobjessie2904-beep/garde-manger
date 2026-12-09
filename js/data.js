@@ -1,6 +1,7 @@
 // Données de départ.
 // ⚠️ Les recettes ci-dessous sont des EXEMPLES pour tester l'app : elles seront remplacées
 // par les recettes envoyées par Jessie (liens), restituées en fiches structurées.
+import {CATALOG,CATALOG_ING} from './catalog.js';
 const U='https://images.unsplash.com/';
 const ph=id=>`${U}${id}?auto=format&fit=crop&w=800&q=70`;
 
@@ -292,6 +293,11 @@ export const RECIPES=[
    {t:'Enfournez jusqu’à ce que le dessus soit bien doré et croustillant.',timer:1500},
    {t:'Laissez reposer 5 minutes avant de couper en parts.',timer:300}]},
 ];
+Object.assign(ING,CATALOG_ING);
+RECIPES.push(...CATALOG);
+// Photos Unsplash (licence libre) choisies pour les recettes sans photo.
+const EXTRA_PHOTOS={"gratin-legumes-bleu": "1714383611436-7272fa987320", "linguines-creme-courge": "1709201417401-5c72ed84f191", "curry-chou-fleur-coco": "1627906296851-6d9c5e4db592", "oeufs-mollets-potiron": "1577111064880-4601019411fe", "pizza-pate-chou-fleur": "1632935254449-e777adc9addf", "soupe-potiron": "1476718406336-bb5a9690ee2a", "creme-potimarron-graines": "1613844237701-8f3664fc2eff", "samoussas-poireaux-parmesan": "1601050690597-df0568f70950", "penne-brocoli-bleu-noix": "1645193139415-e50fe46ac5d7", "pinsa-legumes-rotis": "1755937287440-82dad56a0516", "pizzettes-pita-legumes-rotis": "1617470703128-26a0fc9af10f", "spaghetti-arrabbiata": "1622973536968-3ead9e780960", "tarte-kale-curcuma": "1633205772834-c0b9943c5a54", "salade-butternut-grenade-feta": "1786502870203-6fa112102b43", "veloute-poireaux-fromage-frais": "1616501268826-ee9731c915d4", "soupe-au-pistou": "1611068120813-eca5a8cbf793", "wok-epinards-noisettes-oeuf": "1626026670784-5f4550b9d01e", "raviolis-riz-tofu": "1638502521795-89107ac5e246", "ravioles-riz-champignons-feta": "1570604127008-f644337cfb8b", "ramen-express-brocoli": "1723861113025-405ecc9fb361", "ramen-shoyu-vege": "1673258551460-268b47871a32", "chop-suey-beignets-tofu": "1680173073730-852e0ec93bec", "riz-pois-chiches-courgette-cumin": "1582576163090-09d3b6f8a969", "gratin-pdt-potimarron-truffe": "1645453014403-4ad5170a386c", "salade-quinoa-melon-courgette": "1656853834420-51980b12a920", "oeufs-florentine-mornay": "1611338657930-6149655698e0"};
+for(const r of RECIPES)if(!r.photo&&EXTRA_PHOTOS[r.id])r.photo=ph('photo-'+EXTRA_PHOTOS[r.id]);
 
 // Photos d'exemple supplémentaires (Unsplash, licence libre) pour les recettes ajoutées plus tard.
 export const PHOTO_BANK={curry:ph('photo-1587040690786-b091531837a2'),risotto:ph('photo-1712407881629-a8ca82a3c64f'),gyoza:ph('photo-1684866907269-2248f7334a09'),ramen:ph('photo-1612927601601-6638404737ce'),nouilles:ph('photo-1679279726940-be5ce80c632c'),gratin:ph('photo-1671022312142-d2de87bc4cc7'),padsee:ph('photo-1672842035316-d21a9a5614d1'),welcome:ph('photo-1631021967410-02c235efd7fc')};

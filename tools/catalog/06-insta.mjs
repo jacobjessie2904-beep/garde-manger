@@ -16,4 +16,17 @@ export default [
    ['Faites cuire les paupiettes à la vapeur pour qu’elles restent moelleuses.',720],
    ['Faites-les dorer dans une poêle bien chaude avec un peu d’huile ou de beurre, en les arrosant à la cuillère pour qu’elles caramélisent.',240],
    ['Retirez la ficelle et servez aussitôt.']]},
+
+ {id:'medaillons-pdt-oignons-caramelises',title:'Médaillons de pommes de terre aux oignons caramélisés',time:60,cuisine:'Fêtes',serves:4,side:true,
+  src:'https://www.instagram.com/kitchenneat/',
+  desc:'Purée de pommes de terre au beurre et aux jaunes d’œufs, façonnée en médaillons avec des oignons caramélisés et de la persillade, dorée au four.',
+  note:'Recette de kitchenneat (Instagram), envoyée en capture. La légende donne les ingrédients et la cuisson (25 min à 190 °C) mais pas les étapes : elles sont reconstituées sur le principe des pommes duchesse. C’est un accompagnement : l’app ne le propose pas seul pour le dîner.',
+  ing:[['Pommes de terre',700],['Oignon',4],['Œufs',3],['Beurre',25],['Persil plat',0.25],['Ail',1],['Huile d’olive',1]],
+  steps:[['Épluchez les pommes de terre, coupez-les en morceaux et faites-les cuire dans l’eau salée jusqu’à ce qu’elles soient tendres.',1200],
+   ['Pendant ce temps, émincez les oignons et faites-les caraméliser doucement dans l’huile avec une pincée de sel, en remuant de temps en temps.',1500],
+   ['Préparez la persillade : hachez ensemble le persil et l’ail.'],
+   ['Égouttez les pommes de terre, écrasez-les finement avec le beurre, puis ajoutez les 3 jaunes d’œufs et salez. La purée doit être ferme.'],
+   ['Préchauffez le four à 190 °C. Sur une plaque recouverte de papier cuisson, formez des médaillons de purée (à la poche à douille ou à la cuillère), creusez un peu le centre et garnissez d’oignons caramélisés.'],
+   ['Enfournez jusqu’à ce que les médaillons soient dorés.',1500],
+   ['Parsemez de persillade et servez chaud.']]},
 ];

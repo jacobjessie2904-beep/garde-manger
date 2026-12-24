@@ -2,7 +2,7 @@
 export const ingredients={
   pain_mie:['Pain de mie','epicerie','g'],muscade:['Muscade','condiments','pincée'],pomme:['Pommes','legumes','pc'],
   pate_feuilletee:['Pâte feuilletée','frais','pc'],vinaigre_cidre:['Vinaigre de cidre','condiments','cs'],brie:['Brie','frais','pc'],
-  confiture_figue:['Confiture de figues','epicerie','cc'],pate_filo:['Pâte filo','frais','feuille'],
+  confiture_figue:['Confiture de figues','epicerie','cc'],pate_filo:['Pâte filo','frais','feuille'],chapelure:['Chapelure','epicerie','cs'],
 };
 export default [
  {id:'boudin-blanc-vegetal',title:'Boudin blanc 100 % végétal, pommes & châtaignes',time:90,cuisine:'Fêtes',serves:4,
@@ -51,4 +51,21 @@ export default [
    ['Posez le bloc de feta dessus, saupoudrez d’origan et roulez le tout.'],
    ['Coupez le rouleau en petites bouchées, comme des makis, et posez-les sur une plaque recouverte de papier cuisson.'],
    ['Enfournez.',1140],['Parsemez de sésame à la sortie du four.']]},
+ {id:'paupiettes-vege-pleurotes-chataignes',title:'Paupiettes végé pleurotes, châtaignes & PST',time:60,cuisine:'Fêtes',serves:4,
+  src:'https://www.instagram.com/',
+  desc:'Farce de légumes, champignons et PST mijotée au bouillon, mixée avec pleurotes dorés, chapelure et levure maltée, puis châtaignes et persil, roulée dans deux feuilles de riz et dorée à la poêle.',
+  note:'Recette Instagram envoyée en captures (« Paupiettes vegge ») : auteur non visible, et le haut de la liste d’ingrédients manquait peut-être. Environ 10 paupiettes avec 20 feuilles de riz. Ne mouillez pas trop les feuilles : elles deviennent fragiles. La double feuille est indispensable, sinon les paupiettes éclatent à la cuisson. À servir avec une sauce aux oignons (non détaillée dans la recette).',
+  ing:[['Champignons',60],['=pleurotes',120],['=marrons',160],['Carotte',2],['=celeri',40],['Échalote',3],['=pst',60],['=levure_maltee',2],['=chapelure',2],['Persil plat',0.5],['=vin_blanc',30],['Bouillon de légumes',0.3],['Feuilles de riz',20],['Huile d’olive',3]],
+  steps:[['Réhydratez les PST dans de l’eau bouillante, puis égouttez-les.',540],
+   ['Émincez assez finement les échalotes, les carottes et le céleri.'],
+   ['Faites-les dorer dans une poêle huilée.',240],
+   ['Ajoutez les champignons de Paris coupés grossièrement et les PST, et laissez revenir pour que tout dore bien.',240],
+   ['Déglacez avec un peu de vin blanc (ou de vinaigre de cidre, ou de sauce soja).'],
+   ['Couvrez de bouillon de légumes et laissez mijoter jusqu’à ce qu’il soit entièrement absorbé.',900],
+   ['Pendant ce temps, effilochez les pleurotes et faites-les dorer dans une autre poêle.',420],
+   ['Mixez grossièrement la farce, puis mélangez-la avec la chapelure, la levure maltée et les pleurotes.'],
+   ['Ajoutez les châtaignes grossièrement écrasées et le persil ciselé.'],
+   ['Humidifiez légèrement une feuille de riz, posez environ 2 c. à s. de farce et repliez. Enveloppez aussitôt dans une seconde feuille de riz. Ficelez si vous voulez une jolie forme.'],
+   ['Faites dorer les paupiettes dans une poêle bien chaude et huilée, quelques minutes par face, jusqu’à ce que la peau soit croustillante.',480],
+   ['Servez avec une sauce aux oignons.']]},
 ];

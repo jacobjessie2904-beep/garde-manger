@@ -172,9 +172,22 @@ SC.favs=()=>{const me=st.me();const list=L.recipes().filter(r=>['love','like'].i
  return {active:'recipes',html:`${TitleHeader('Recettes','Favoris de '+me)}${recTabs('favs')}
  ${list.length?`<div class="list">${list.map(r=>RecipeRow(r,`${L.RX[L.reactionOf(r.id,me)][0]} · ${r.time} min`,{'data-go':'recipe/'+r.id})).join('')}</div>`:'<div class="empty">Pas encore de favoris : notez des recettes dans Découvrir.</div>'}`}};
 
+SC.shared=()=>{const sh=ui.shared||{};const imp=ui.importing;return {nav:false,onMount:'shared',html:`
+ ${Header('Recette partagée',{back:'recipes'})}
+ <h1 class="display">${imp?'Lecture<br><span class="mute">de la recette…</span>':'Ajouter<br><span class="mute">à nos recettes.</span>'}</h1>
+ ${sh.url?`<p class="caption" style="word-break:break-all">${esc(sh.url)}</p>`:''}
+ ${sh.images?.length?`<div class="row wrap">${sh.images.map(im=>`<img src="data:${esc(im.mime)};base64,${im.data}" alt="Capture partagée" style="width:72px;height:96px;object-fit:cover;border-radius:12px">`).join('')}</div>`:''}
+ ${imp?Banner('info','L’IA lit la recette (≈ 15 s)','Elle sera ajoutée à Nos recettes, avec ton « J’aime ».',{icon:'sparkles'})
+ :ui.importMsg?Banner('warn',ui.importMsg,'Copie la légende (appui long sur le texte → Copier) et colle-la ci-dessous, ou partage des captures de la recette.'):''}
+ ${imp?'':`<label class="field"><span>Légende ou texte de la recette (facultatif)</span><textarea class="input" id="imptext" placeholder="Colle ici la légende Instagram…">${esc(sh.pasted||'')}</textarea></label>
+ <label class="btn secondary">${icon('camera',20)}Ajouter des captures<input type="file" hidden accept="image/*" multiple data-file="impimg"></label>
+ ${Sticky(Button('Importer la recette',{icon:'sparkles','data-act':'runimport'}))}`}`}};
+
 SC.addrecipe=()=>({nav:false,html:`
  ${Header('Ajouter une recette',{back:'recipes'})}
- ${Banner('info','Le plus simple : envoyez le lien à Claude','Il la transforme en fiche complète (ingrédients reliés au stock, étapes, minuteurs). Ce formulaire sert pour une recette rapide.')}
+ <div class="card"><h2>Depuis un lien ou des captures</h2><p class="caption">Colle un lien (Instagram, site de recettes) ou la légende, et/ou ajoute des captures : l’IA crée la fiche et l’ajoute à Nos recettes. Sur Android, tu peux aussi faire « Partager → Garde-manger » depuis Instagram.</p>
+  <button class="btn" data-act="newshare">${icon('sparkles',20)}Importer une recette</button></div>
+ <h2>Ou à la main</h2>
  <label class="field"><span>Nom</span><input class="input" id="rt" placeholder="ex. Curry de pois chiches"></label>
  <label class="field"><span>Temps (minutes)</span><input class="input" id="rtime" type="number" inputmode="numeric" value="30"></label>
  <label class="field"><span>Ingrédients pour 3 portions (un par ligne)</span><textarea class="input" id="ring" placeholder="400 g pois chiches&#10;1 boîte lait de coco&#10;2 cs pâte de curry"></textarea></label>

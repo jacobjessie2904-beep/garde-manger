@@ -96,3 +96,11 @@ export async function suggestRecipe(brief){
   if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m;}catch(e){}throw new Error(m);}
   return data.recipe;
 }
+
+/* Import d'une recette (lien, texte, captures) : fonction Supabase « import-recipe ». */
+export async function importRecipe(payload){
+  if(!syncEnabled())throw new Error('La base partagée n’est pas branchée.');
+  const c=await client();const {data,error}=await c.functions.invoke('import-recipe',{body:payload});
+  if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m;}catch(e){}throw new Error(m);}
+  return data;
+}

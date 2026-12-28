@@ -28,6 +28,7 @@ function render(top){
   else if(focusId){app.querySelector('#'+CSS.escape(focusId))?.focus();}
   document.title='Garde-manger';
   if(out.onMount==='scan')startScan();else stopScan();
+  if(out.onMount==='shared')loadShared();
   if(route==='discover')bindSwipe();
   bindDrop();
 }
@@ -62,6 +63,7 @@ document.addEventListener('input',e=>{if(e.target.id==='mname')ui.form.name=e.ta
 document.addEventListener('change',e=>{const d=e.target.dataset;if(e.target.id==='mexp')ui.form.exp=e.target.value;
   if(d.act==='pkey'){const p=st.get('products',d.id);st.put('products',{...p,key:e.target.value||null});toast('Lien mis à jour');}
   if(d.act==='pexp'){const p=st.get('products',d.id);st.put('products',{...p,exp:e.target.value||null});}
+  if(d.file==='impimg'){addImportImages(e.target.files);return;}
   if(d.file)handleFile(e.target.files[0],d.file);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLayers();});
 
@@ -82,6 +84,9 @@ const ACT={
     try{const g=await st.suggestRecipe(L.briefForAI(d.v));const r=L.fromAI(g);st.put('recipes',r,{silent:true});ui.inventing=false;ui.portions=null;go('recipe/'+r.id);}
     catch(e){ui.inventing=false;render(false);toast(/GEMINI|non configur|404|not found|Failed to send/i.test(e.message)?'L’IA n’est pas encore branchée (clé Gemini à ajouter dans Supabase).':'Échec : '+e.message);}},
   keepgen:d=>{const r=st.get('recipes',d.id);st.put('recipes',{...r,draft:false});L.setReaction(d.id,'like');toast('Ajoutée à Nos recettes');},
+  newshare:()=>{ui.shared={url:'',text:'',images:[]};ui.importMsg=null;ui.sharedLoaded=true;go('shared');},
+  runimport:()=>{const t=document.getElementById('imptext')?.value.trim()||'';ui.shared=ui.shared||{images:[]};ui.shared.pasted=t;
+    const m=t.match(/https?:\/\/\S+/);if(m&&!ui.shared.url)ui.shared.url=m[0];runImport(t.replace(/https?:\/\/\S+/g,'').trim());},
   nextidea:()=>{ui.tonightIdx=(ui.tonightIdx||0)+1;render(true);},
   love:d=>react(d.id,L.reactionOf(d.id)==='love'?null:'love'),
   missing:d=>{const r=L.recipe(d.id);const a=L.availability(r,ui.portions??L.portionsFor());
@@ -220,6 +225,31 @@ function parseInvoiceText(text){const skip=/total|tva|livraison|sous-total|factu
     if(!m)continue;const [name,q]=/^\d/.test(m[1])?[m[2],m[1]]:[m[1],m[2]];
     out.push({name:name.replace(/\s*-\s*\d+\s*(g|kg|ml|cl|l)\b.*$/i,'').trim(),qty:Number(q)});}
   return out;}
+
+/* ---------- import d'une recette partagée ---------- */
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob);});
+async function shrink(blob){try{const bmp=await createImageBitmap(blob);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85));}catch(e){return blob;}}
+async function addImportImages(files){ui.shared=ui.shared||{images:[]};ui.shared.images=ui.shared.images||[];
+  for(const f of [...files].slice(0,6-ui.shared.images.length)){const s=await shrink(f);ui.shared.images.push({mime:'image/jpeg',data:await b64(s)});}render(false);}
+async function loadShared(){if(ui.sharedLoaded)return;ui.sharedLoaded=true;ui.importMsg=null;
+  try{const c=await caches.open('gm-share');const r=await c.match('./__shared.json');if(!r){ui.shared=ui.shared||{images:[]};render(false);return;}
+    const d=await r.json();const imgs=[];for(let i=0;i<(d.images||0);i++){const x=await c.match('./__shared-'+i);if(x)imgs.push({mime:'image/jpeg',data:await b64(await shrink(await x.blob()))});}
+    await c.delete('./__shared.json');for(let i=0;i<6;i++)await c.delete('./__shared-'+i);
+    const all=[d.url,d.text,d.title].join(' ');const url=d.url||(all.match(/https?:\/\/\S+/)||[''])[0];
+    const text=[d.title,d.text].join('\n').replace(/https?:\/\/\S+/g,'').trim();
+    ui.shared={url,text,images:imgs};render(false);
+    if(!st.me())return;runImport(text);
+  }catch(e){console.error(e);ui.shared=ui.shared||{images:[]};render(false);}}
+async function runImport(extra){const sh=ui.shared||{};if(!sh.url&&!extra&&!(sh.images||[]).length){toast('Colle un lien, la légende ou ajoute des captures');return;}
+  ui.importing=true;ui.importMsg=null;render(false);
+  try{const d=await st.importRecipe({url:sh.url||null,text:[sh.text,extra].filter(Boolean).join('\n')||null,images:sh.images||[]});
+    ui.importing=false;
+    if(!d.recipe){ui.importMsg=sh.url&&/instagram/.test(sh.url)?'Instagram n’a pas donné la légende de ce post.':'Aucune recette trouvée.';render(false);return;}
+    const r=L.fromImport(d.recipe,sh.url);st.put('recipes',r);ui.shared=null;ui.sharedLoaded=false;ui.portions=null;
+    toast('« '+r.title+' » ajoutée à Nos recettes');go('recipe/'+r.id);
+  }catch(e){ui.importing=false;ui.importMsg=/import-recipe|404|Failed to send/i.test(e.message)?'La fonction d’import n’est pas encore installée dans Supabase.':'Échec : '+e.message;render(false);}}
+window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#/shared'))ui.sharedLoaded=false;});
 
 /* ---------- démarrage ---------- */
 [route,params]=parse();

@@ -1,4 +1,5 @@
 // Lot 7 — captures Instagram de Noël envoyées par Jessie. Étapes réécrites.
+export const addedBy='Jessie'; // recettes envoyées par Jessie → « J’aime » de Jessie
 export const ingredients={
   pain_mie:['Pain de mie','epicerie','g'],muscade:['Muscade','condiments','pincée'],pomme:['Pommes','legumes','pc'],
   pate_feuilletee:['Pâte feuilletée','frais','pc'],vinaigre_cidre:['Vinaigre de cidre','condiments','cs'],brie:['Brie','frais','pc'],

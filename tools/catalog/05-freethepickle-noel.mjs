@@ -1,5 +1,6 @@
 // Lot 5 — freethepickle_ (Instagram, « 5 recettes classiques pour un repas de fêtes végétarien »). Étapes réécrites.
 const SRC='https://www.instagram.com/reel/DgNoRIJMIdn/';
+export const addedBy='Jessie'; // recettes envoyées par Jessie → « J’aime » de Jessie
 export const ingredients={
   champignons_seches:['Champignons séchés (cèpes, trompettes)','epicerie','g'],celeri:['Céleri branche','legumes','g'],riz_arborio:['Riz arborio','epicerie','g'],
   vin_blanc:['Vin blanc sec','epicerie','ml'],piment_espelette:['Piment d’Espelette','condiments','cc'],thym_seche:['Thym séché','condiments','cc'],

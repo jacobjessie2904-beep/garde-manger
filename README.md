@@ -42,6 +42,7 @@ Version de test de 2 semaines.
 3. Dans **Edge Functions → Deploy a new function → Via editor**, créer deux fonctions en collant le code de chaque fichier :
    - `parse-receipt` ← `supabase/functions/parse-receipt/index.ts` (tickets, factures)
    - `suggest-recipe` ← `supabase/functions/suggest-recipe/index.ts` (« Inventer avec notre stock »)
+   - `import-recipe` ← `supabase/functions/import-recipe/index.ts` (« Partager → Garde-manger » depuis Instagram, liens, captures)
 
 Avec l'offre gratuite de Gemini, Google peut utiliser les images envoyées pour améliorer ses modèles. Activer la facturation l'évite, pour un coût de quelques centimes par mois à notre volume.
 

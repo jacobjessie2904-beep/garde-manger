@@ -1,4 +1,5 @@
 // Lot 6 — captures Instagram envoyées par Jessie. Étapes réécrites.
+export const addedBy='Jessie'; // recettes envoyées par Jessie → « J’aime » de Jessie
 export const ingredients={
   marrons:['Marrons cuits (châtaignes)','conserves','g'],pleurotes:['Pleurotes','legumes','g'],
 };

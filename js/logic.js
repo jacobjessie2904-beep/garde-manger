@@ -52,7 +52,11 @@ export function availability(r,portions){
   const missing=items.filter(i=>i.status==='missing');
   return {items,missing,ok:items.length-missing.length,total:items.length};
 }
-export function reactionOf(id,who=st.me()){return st.get('reactions',id+':'+who)?.v||null}
+const BUILTIN=new Map(RECIPES.map(r=>[r.id,r]));
+// Avis : celui enregistré, sinon « J'aime » pour la personne qui a ajouté la recette.
+export function reactionOf(id,who=st.me()){const x=st.get('reactions',id+':'+who);if(x)return x.v||null;
+  const r=BUILTIN.get(id)||st.get('recipes',id);return r&&r.addedBy===who?'like':null;}
+export function allReactions(){const out=[];for(const r of recipes())for(const m of MEMBERS){const v=reactionOf(r.id,m);if(v)out.push({recipe:r.id,who:m,v});}return out;}
 export function setReaction(id,v,who=st.me()){st.put('reactions',{id:id+':'+who,recipe:id,who,v});}
 export function lastCooked(id){return st.all('cooked').filter(c=>c.recipe===id).sort((a,b)=>b.at-a.at)[0];}
 
@@ -62,7 +66,7 @@ export function lastCooked(id){return st.all('cooked').filter(c=>c.recipe===id).
 const W={love:3,like:2,meh:-1,no:-3};
 export function tasteProfile(){
   const cuisines={},ings={},liked=[],disliked=[];let n=0;
-  for(const x of st.all('reactions')){const r=recipe(x.recipe);if(!r||!W[x.v])continue;const w=W[x.v];n++;
+  for(const x of allReactions()){const r=recipe(x.recipe);if(!r||!W[x.v])continue;const w=W[x.v];n++;
     if(r.cuisine&&!r.side)cuisines[r.cuisine]=(cuisines[r.cuisine]||0)+w;
     for(const [k] of r.ing)ings[k]=(ings[k]||0)+w/r.ing.length*4;
     (w>0?liked:disliked).push(r.title);}
@@ -135,6 +139,9 @@ export function briefForAI(time){const P=tasteProfile();const max=time==='long'?
   const stock=products().filter(p=>(p.qty??1)>0&&p.place!=='restes').sort((a,b)=>(daysLeft(a)??99)-(daysLeft(b)??99)).map(p=>`${p.name}${p.qty!=null?' ('+fmtQty(p.qty,p.unit)+')':''}${daysLeft(p)!==null&&daysLeft(p)<=3?' [à consommer vite]':''}`);
   return {maxMinutes:max,portions:portionsFor(),stock:stock.slice(0,60),liked:P.liked.slice(0,12),disliked:P.disliked.slice(0,8),lovedCuisines:P.lovedCuisines,lovedIngredients:P.lovedIngs,avoidIngredients:P.avoidIngs,
     recentlyCooked:st.all('cooked').sort((a,b)=>b.at-a.at).slice(0,5).map(c=>recipe(c.recipe)?.title).filter(Boolean),known:recipes().map(r=>r.title).slice(0,80)};}
+export function fromImport(g,url){const r=fromAI(g);r.id='imp-'+Date.now().toString(36);r.draft=false;r.generated=false;r.source=url||null;
+  r.side=!!g.side;r.adapted=!!g.adapted;r.addedBy=st.me();r.cuisine=g.cuisine||null;
+  r.note=[g.author?'Recette de '+g.author+'.':null,g.note||null,'Importée automatiquement : vérifiez les quantités au premier essai.'].filter(Boolean).join(' ');return r;}
 export function fromAI(g){const ing=(g.ingredients||[]).filter(i=>!/^(eau|sel|poivre|sel et poivre)$/i.test(norm(i.name))).map(i=>{const key=guessKey(i.name);const u=i.unit||(key?ingUnit(key):'pc');
     return key&&ING[key][2]===u?[key,Number(i.qty)||1]:[key||('x_'+norm(i.name).replace(/\W+/g,'_')),Number(i.qty)||1,u,key?undefined:i.name];});
   return {id:'gen-'+Date.now().toString(36),title:g.title,time:Number(g.minutes)||30,cuisine:g.cuisine||null,serves:Number(g.portions)||portionsFor(),desc:g.description||'',

@@ -15,13 +15,13 @@ function guess(name){const n=toks(name);const ns=new Set(n);let best=null,score=
 const NEW={};
 const files=fs.readdirSync(new URL('./catalog/',import.meta.url)).filter(f=>f.endsWith('.mjs')).sort();
 const out=[];
-for(const f of files){const {default:list,ingredients={}}=await import('./catalog/'+f);
+for(const f of files){const {default:list,ingredients={},addedBy}=await import('./catalog/'+f);
   for(const [k,v] of Object.entries(ingredients)){ALL[k]=v;NEW[k]=v;}
   for(const r of list){
     const ing=r.ing.map(([name,q,u])=>{let k=name.startsWith('=')?name.slice(1):guess(name);
       if(!k){throw new Error(`${f} ${r.id} : ingrédient inconnu « ${name} » — ajoutez-le dans ingredients`);}
       return u&&ALL[k][2]!==u?[k,q,u]:[k,q];});
-    out.push({id:r.id,title:r.title,photo:r.photo||null,side:r.side||undefined,adapted:r.adapted||undefined,time:r.time,cuisine:r.cuisine,serves:r.serves,source:r.src,desc:r.desc,note:r.note,
+    out.push({id:r.id,title:r.title,photo:r.photo||null,side:r.side||undefined,addedBy:r.addedBy||addedBy||undefined,adapted:r.adapted||undefined,time:r.time,cuisine:r.cuisine,serves:r.serves,source:r.src,desc:r.desc,note:r.note,
       ing,steps:r.steps.map(([t,timer])=>timer?{t,timer}:{t})});}}
 const js=`// GÉNÉRÉ par tools/build-catalog.mjs — ne pas modifier à la main.\n// Recettes trouvées sur internet : ingrédients d'après la source, étapes réécrites, lien dans « source ».\nexport const CATALOG_ING=${JSON.stringify(NEW)};\nexport const CATALOG=${JSON.stringify(out)};\n`;
 fs.writeFileSync(new URL('../js/catalog.js',import.meta.url),js);

@@ -1,4 +1,5 @@
 // Lot 8 — captures Instagram (recettes en anglais traduites). Étapes réécrites.
+export const addedBy='Jessie'; // recettes envoyées par Jessie → « J’aime » de Jessie
 export const ingredients={
   betterave:['Betterave cuite','legumes','pc'],agave:['Sirop d’agave','epicerie','cs'],sauce_piquante:['Sauce piquante (type Frank’s RedHot)','condiments','ml'],
 };

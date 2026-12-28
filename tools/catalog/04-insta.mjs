@@ -1,4 +1,5 @@
 // Lot 4 — recettes envoyées par capture Instagram. Étapes réécrites.
+export const addedBy='Jessie'; // recettes envoyées par Jessie → « J’aime » de Jessie
 export const ingredients={
   pst:['Protéines de soja texturées (PST)','epicerie','g'],
 };

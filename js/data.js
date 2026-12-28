@@ -293,6 +293,7 @@ export const RECIPES=[
    {t:'Enfournez jusqu’à ce que le dessus soit bien doré et croustillant.',timer:1500},
    {t:'Laissez reposer 5 minutes avant de couper en parts.',timer:300}]},
 ];
+for(const r of RECIPES)if(!r.sample)r.addedBy='Jessie'; // recettes envoyées par Jessie
 Object.assign(ING,CATALOG_ING);
 RECIPES.push(...CATALOG);
 // Photos Unsplash (licence libre) choisies pour les recettes sans photo.

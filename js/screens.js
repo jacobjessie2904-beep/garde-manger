@@ -258,7 +258,7 @@ SC.scanned=()=>{const p=ui.scanned;if(!p)return SC.scan();return {nav:false,html
  ${Sticky(`<div class="btns">${Button('Ajouter + scanner',{style:'secondary','data-act':'scanadd','data-v':'again'})}${Button('Ajouter',{'data-act':'scanadd'})}</div>`)}`}};
 
 SC.import=([kind='ticket'])=>{const inv=kind==='invoice';return {nav:false,html:`
- ${Header(inv?'Facture La Fourche':'Ticket de caisse',{back:'stock'})}
+ ${Header(inv?'Facture de commande':'Ticket de caisse',{back:'stock'})}
  <h1 class="display">${inv?'Déposez<br><span class="mute">la facture.</span>':'Photographiez<br><span class="mute">le ticket.</span>'}</h1>
  <label class="drop" id="drop">${icon(inv?'upload':'camera',32)}<span class="strong">${inv?'Glisser le PDF ici ou toucher pour choisir':'Prendre la photo'}</span><span class="caption">${inv?'PDF ou capture de l’e-mail de commande':'Ticket bien à plat, tout le texte visible'}</span>
   <input type="file" hidden accept="${inv?'application/pdf,image/*':'image/*'}" ${inv?'':'capture="environment"'} data-file="${kind}"></label>
@@ -271,7 +271,6 @@ SC.imported=()=>{const its=ui.imported;return {nav:false,html:`
 
 /* ============ Courses ============ */
 SC.courses=()=>{const me=st.me(),ot=L.other();const mine=L.picksOf(me).length,theirs=L.picksOf(ot).length;const items=L.listItems();const left=items.filter(x=>!x.done).length;
- const status=st.setting('orderStatus:'+L.cycleId(),'draft');
  return {active:'courses',html:`
  ${TitleHeader('Courses','Cycle de commande en cours')}
  <h1 class="display">Préparons<br><span class="mute">les prochaines courses.</span></h1>
@@ -280,7 +279,6 @@ SC.courses=()=>{const me=st.me(),ot=L.other();const mine=L.picksOf(me).length,th
   ${stepCard('2. Vérifier le stock',st.setting('lastCheck',0)?'Fait le '+new Date(st.setting('lastCheck')).toLocaleDateString('fr-FR'):'Pas encore fait','fridge','hi',Date.now()-st.setting('lastCheck',0)<7*864e5,'stockcheck')}
   ${stepCard('3. Liste de courses',items.length?`${pluralize(left,'produit')} à acheter`:'Générée à partir de vos recettes','shopping-cart','al',items.length&&!left,'list')}
  </div>
- ${status==='ordered'?Banner('info','Commande La Fourche en route','Quand le colis arrive, validez ce qui est reçu.',{icon:'shopping-cart',action:Button('C’est arrivé',{size:'m','data-go':'arrived'})}):''}
  ${Button(items.length?'Voir la liste':'Créer la liste',{'data-act':'buildlist'})}
  ${Button('Nouveau cycle de courses',{style:'ghost','data-act':'newcycle'})}`}};
 const stepCard=(t,s,ic,tone,done,go)=>`<button class="timecard t-${tone}" data-go="${go}"><span class="ill">${icon(ic,24)}</span><span class="grow"><b>${esc(t)}</b><span>${esc(s)}</span></span>${done?Chip('Fait',{state:'on',icon:'check'}):Chip('À faire')}</button>`;
@@ -299,22 +297,16 @@ SC.pick=()=>{const me=st.me(),ot=L.other();const sel=new Set(L.picksOf(me));cons
  ${Button('Noter d’autres recettes dans Découvrir',{style:'ghost','data-go':'discover'})}
  ${Sticky(Button(`Valider ${pluralize(sel.size,'recette')}`,{'data-act':'pickdone',disabled:!sel.size}))}`}};
 
-SC.list=()=>{const shop=ui.tab.shop||'lf';const its=L.listItems(shop);const groups={};for(const x of its)(groups[x.aisle]??=[]).push(x);
- const n=s=>L.listItems(s).filter(x=>!x.done).length;
+// Ordre des rayons dans un magasin : frais d'abord, surgelés à la fin (chaîne du froid).
+const AISLE_ORDER=['legumes','frais','epicerie','conserves','condiments','surgeles','maison'];
+SC.list=()=>{const its=L.listItems();const groups={};for(const x of its)(groups[AISLES[x.aisle]?x.aisle:'autres']??=[]).push(x);
+ const left=its.filter(x=>!x.done).length;const keys=[...AISLE_ORDER,'autres'].filter(k=>groups[k]);
  return {nav:false,html:`
- ${Header('Liste de courses',{back:'courses',right:IconButton('plus','Ajouter un article',{'data-act':'additem'})})}
- ${Segmented([['lf',`La Fourche · ${n('lf')}`],['mag',`Magasin · ${n('mag')}`]],shop,{'data-act':'shop'})}
- ${shop==='lf'?Banner('info','Livraison sous 3 semaines environ','Le frais (légumes, œufs, tofu) est dans « Magasin », à acheter au fil des semaines.'):''}
- ${its.length?Object.entries(groups).map(([a,xs])=>`${SectionHeader(AISLES[a]?.n||'Autres')}<div class="list">${xs.sort((x,y)=>x.done-y.done).map(x=>TaskRow(`${x.name} · ${L.fmtQty(x.qty,x.unit)}`,x.for?.length?'pour '+x.for.slice(0,2).join(', '):'',x.done,{'data-act':'tick','data-id':x.id})).join('')}</div>`).join('')
- :`<div class="empty">${icon('shopping-cart',40)}<p>Rien à acheter ici.</p></div>`}
- ${shop==='lf'?Sticky(`<div class="btns"><a class="btn secondary" href="https://www.lafourche.fr" target="_blank" rel="noopener">La Fourche ↗</a>${Button('C’est commandé',{style:'accent','data-act':'ordered'})}</div>`):Sticky(Button('C’est acheté',{style:'accent','data-act':'bought'}))}`}};
-
-SC.arrived=()=>{const its=L.listItems('lf').filter(x=>x.done);ui.arr=ui.arr||{};return {nav:false,html:`
- ${Header('C’est arrivé',{back:'courses',sub:'La Fourche'})}
- ${Banner('tip','Glissez la facture pour aller plus vite',null,{icon:'doc',action:Button('Facture',{size:'m','data-go':'import/invoice'})})}
- <p class="sec">Cochez ce qui est bien arrivé. Le reste repartira sur la prochaine liste.</p>
- <div class="list">${its.map(x=>TaskRow(`${x.name} · ${L.fmtQty(x.qty,x.unit)}`,'',ui.arr[x.id]!==false,{'data-act':'arrtick','data-id':x.id})).join('')||'<div class="empty">Aucun article commandé.</div>'}</div>
- ${Sticky(Button('Ajouter au stock',{'data-act':'arrdone'}))}`}};
+ ${Header('Liste de courses',{back:'courses',sub:its.length?pluralize(left,'article')+' à acheter':'',right:IconButton('plus','Ajouter un article',{'data-act':'additem'})})}
+ ${its.length?keys.map(a=>{const xs=groups[a].sort((x,y)=>x.done-y.done||x.name.localeCompare(y.name,'fr'));const n=xs.filter(x=>!x.done).length;
+   return `${SectionHeader((AISLES[a]?.n||'Autres')+(n?' · '+n:' ✓'))}<div class="list">${xs.map(x=>TaskRow(`${x.name} · ${L.fmtQty(x.qty,x.unit)}`,x.for?.length?'pour '+x.for.slice(0,2).join(', '):'',x.done,{'data-act':'tick','data-id':x.id})).join('')}</div>`;}).join('')
+ :`<div class="empty">${icon('shopping-cart',40)}<p>Rien à acheter pour l’instant.</p></div>`}
+ ${its.some(x=>x.done)?Sticky(Button('C’est acheté : ranger dans le stock',{style:'accent','data-act':'bought'})):''}`}};
 
 /* ============ Profil & rappels ============ */
 SC.profile=()=>{const por=st.setting('portions',[4,3,3,3,4,3,3]);const hh=st.household();const hidden=st.setting('hiddenSamples',[]).length>0;

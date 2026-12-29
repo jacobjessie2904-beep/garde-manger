@@ -143,10 +143,12 @@ export function buildList(){
   const prev=Object.fromEntries(st.all('list').filter(x=>x.cycle===cyc&&x.auto).map(x=>[x.key+'|'+x.unit,x]));
   const keep=new Set();
   for(const [k,i] of Object.entries(agg)){
-    const have=stockFor(i.key).reduce((a,p)=>a+(p.unit===i.unit?(p.qty??0):0),0);const need=Math.round((i.qty-have)*10)/10;
+    const have=stockFor(i.key).reduce((a,p)=>a+(p.unit===i.unit?(p.qty??0):0),0);const raw=i.qty-have;
+    // Quantité achetable : on arrondit au-dessus (pas de « 4,5 œufs » ni de « 0,5 aubergine »).
+    const need=raw<=0?0:['g','ml'].includes(i.unit)?Math.ceil(raw/10)*10:['l','kg'].includes(i.unit)?Math.ceil(raw*10)/10:['cs','cc','pincée'].includes(i.unit)?Math.round(raw*10)/10:Math.ceil(raw-1e-9);
     if(need<=0)continue;const old=prev[k];const id=old?.id||(cyc+':'+k);keep.add(id);const fr=[...new Set(i.for)];
     if(old&&old.qty===need&&JSON.stringify(old.for)===JSON.stringify(fr))continue;
-    st.put('list',{id,cycle:cyc,auto:true,key:i.key,name:i.name,qty:need,unit:i.unit,aisle:i.aisle,shop:AISLES[i.aisle]?.shop||'lf',for:fr,done:old?.done||false},{silent:true});
+    st.put('list',{id,cycle:cyc,auto:true,key:i.key,name:i.name,qty:need,unit:i.unit,aisle:i.aisle,shop:'mag',for:fr,done:old?.done||false},{silent:true});
   }
   for(const x of Object.values(prev))if(!keep.has(x.id))st.put('list',{...x,_deleted:true},{silent:true});
   try{localStorage.setItem('gm-listsig:'+cyc,listSig());}catch(e){}
@@ -156,7 +158,8 @@ export function buildList(){
 export function syncList(){const cyc=cycleId();let built=null;try{built=localStorage.getItem('gm-listsig:'+cyc);}catch(e){}
   if(built===null&&!st.all('list').some(x=>x.cycle===cyc&&x.auto))return false;
   if(built===listSig())return false;buildList();return true;}
-export const listItems=(shop)=>st.all('list').filter(x=>x.cycle===cycleId()&&(!shop||x.shop===shop));
+// Tout s'achète en magasin (plus de commande La Fourche) : le paramètre « shop » n'est plus utilisé.
+export const listItems=()=>st.all('list').filter(x=>x.cycle===cycleId());
 
 /* Ajouter des produits (achat, livraison, scan) au stock en fusionnant avec l'existant. */
 export function addToStock({key,name,qty=1,unit,place,exp,ean,img,bio,nutri,nova,source}){

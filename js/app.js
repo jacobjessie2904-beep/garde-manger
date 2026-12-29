@@ -45,7 +45,6 @@ function dial(){const d=document.createElement('div');d.className='dial';d.datas
  d.innerHTML=`<div class="m" role="menu">
   <button role="menuitem" data-go="scan"><span>Scanner un code-barres</span><i>${icon('barcode',24)}</i></button>
   <button role="menuitem" data-go="import/ticket"><span>Photo du ticket de caisse</span><i>${icon('receipt',24)}</i></button>
-  <button role="menuitem" data-go="import/invoice"><span>Facture La Fourche</span><i>${icon('doc',24)}</i></button>
   <button role="menuitem" data-go="manual"><span>Ajouter à la main</span><i>${icon('pencil',24)}</i></button></div>
   <button class="fab" data-close="1" aria-label="Fermer le menu" style="transform:rotate(45deg)">${icon('plus',30)}</button>`;
  document.body.appendChild(d);d.querySelector('[role=menuitem]').focus();}
@@ -143,14 +142,10 @@ const ACT={
   buildlist:()=>{L.buildList();st.put('settings',{id:'touch',v:Date.now()});go('list');},
   additem:()=>sheet(`<h2>Ajouter un article</h2><label class="field"><span>Article</span><input class="input" id="newitem" list="inglist2" autocomplete="off"></label><datalist id="inglist2">${Object.values(ING).map(([n])=>`<option value="${esc(n)}">`).join('')}</datalist>${Button('Ajouter',{'data-act':'additemok'})}`),
   additemok:()=>{const name=document.getElementById('newitem').value.trim();if(!name)return;const key=L.guessKey(name);const aisle=key?L.ingAisle(key):'epicerie';
-    closeLayers();st.put('list',{cycle:L.cycleId(),key,name,qty:1,unit:key?L.ingUnit(key):'pc',aisle,shop:ui.tab.shop||'lf',done:false});},
+    closeLayers();st.put('list',{cycle:L.cycleId(),key,name,qty:1,unit:key?L.ingUnit(key):'pc',aisle,shop:'mag',done:false});},
   tick:d=>{const x=st.get('list',d.id);st.put('list',{...x,done:!x.done});},
-  ordered:()=>{st.setSetting('orderStatus:'+L.cycleId(),'ordered');toast('Commande notée : on vous rappellera à l’arrivée');go('courses');},
-  bought:()=>{const its=L.listItems('mag').filter(x=>x.done);for(const x of its){L.addToStock({key:x.key,name:x.name,qty:x.qty,unit:x.unit,source:'achat'});st.del('list',x.id);}
+  bought:()=>{const its=L.listItems().filter(x=>x.done);for(const x of its){L.addToStock({key:x.key,name:x.name,qty:x.qty,unit:x.unit,source:'achat'});st.del('list',x.id);}
     st.put('settings',{id:'touch',v:Date.now()});toast(its.length?its.length+' produits ajoutés au stock':'Cochez d’abord ce que vous avez acheté');if(its.length)go('stock');},
-  arrtick:d=>{ui.arr[d.id]=ui.arr[d.id]===false;render(false);},
-  arrdone:()=>{const its=L.listItems('lf').filter(x=>x.done);let n=0;for(const x of its){if(ui.arr[x.id]===false){st.put('list',{...x,done:false},{silent:true});continue;}L.addToStock({key:x.key,name:x.name,qty:x.qty,unit:x.unit,source:'La Fourche'});st.del('list',x.id);n++;}
-    st.setSetting('orderStatus:'+L.cycleId(),'arrived');ui.arr={};toast(n+' produits ajoutés au stock');go('stock');},
   newcycle:()=>sheet(`<h2>Nouveau cycle de courses ?</h2><p class="sec">Les choix de recettes repartent de zéro. Les articles non achetés restent sur la liste.</p>${Button('Commencer',{'data-act':'newcycleok'})}${Button('Annuler',{style:'secondary','data-close':'1'})}`),
   newcycleok:()=>{const old=L.cycleId();const n='c'+Date.now().toString(36);for(const x of L.listItems().filter(x=>!x.done))st.put('list',{...x,id:undefined,cycle:n,auto:false},{silent:true});st.setSetting('cycle',n);closeLayers();toast('Nouveau cycle lancé');},
   hidesamples:()=>{const on=st.setting('hiddenSamples',[]).length>0;st.setSetting('hiddenSamples',on?[]:L.recipes().filter(r=>r.sample).map(r=>r.id));},
@@ -229,7 +224,7 @@ async function pdfText(file){const pdfjs=await import('https://cdn.jsdelivr.net/
     const rows={};for(const it of c.items){const y=Math.round(it.transform[5]/3);(rows[y]??=[]).push([it.transform[4],it.str]);}
     out+=Object.keys(rows).sort((a,b)=>b-a).map(y=>rows[y].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ')).join('\n')+'\n';}
   return out;}
-// Heuristique générique : lignes « produit … quantité … prix ». À affiner avec une vraie facture La Fourche.
+// Heuristique générique : lignes « produit … quantité … prix ». À affiner avec une vraie facture.
 function parseInvoiceText(text){const skip=/total|tva|livraison|sous-total|facture|commande|adresse|client|remise|paiement|page|siret|frais/i;const out=[];
   for(const raw of text.split('\n')){const l=raw.replace(/\s+/g,' ').trim();if(l.length<4||skip.test(l))continue;
     const m=l.match(/^(.{3,80}?)\s+(\d{1,2})\s+\d+[.,]\d{2}\s*€?/)||l.match(/^(\d{1,2})\s*[x×]\s+(.{3,80}?)\s+\d+[.,]\d{2}/);

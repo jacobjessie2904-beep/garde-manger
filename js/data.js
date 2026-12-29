@@ -5,18 +5,18 @@ import {CATALOG,CATALOG_ING} from './catalog.js';
 const U='https://images.unsplash.com/';
 const ph=id=>`${U}${id}?auto=format&fit=crop&w=800&q=70`;
 
-// Rayon → où on l'achète. « lf » = La Fourche (sec, conserves, longue conservation), « mag » = magasin (frais).
+// Rayon → où on le range. Tout s'achète en magasin.
 export const AISLES={
   legumes:{n:'Fruits & légumes',shop:'mag',place:'frigo'},
   frais:{n:'Produits frais',shop:'mag',place:'frigo'},
-  epicerie:{n:'Épicerie',shop:'lf',place:'placard'},
-  conserves:{n:'Conserves & bocaux',shop:'lf',place:'placard'},
-  condiments:{n:'Condiments & épices',shop:'lf',place:'placard'},
+  epicerie:{n:'Épicerie',shop:'mag',place:'placard'},
+  conserves:{n:'Conserves & bocaux',shop:'mag',place:'placard'},
+  condiments:{n:'Condiments & épices',shop:'mag',place:'placard'},
   surgeles:{n:'Surgelés',shop:'mag',place:'congelo'},
-  maison:{n:'Maison & hygiène',shop:'lf',place:'placard'},
+  maison:{n:'Maison & hygiène',shop:'mag',place:'placard'},
 };
 export const PLACES={frigo:'Frigo',placard:'Placard',congelo:'Congélo',restes:'Restes'};
-export const SHOPS={lf:'La Fourche',mag:'Magasin'};
+export const SHOPS={mag:'Magasin'};
 
 // Ingrédients connus : clé → nom, rayon, unité par défaut. Sert à relier recettes ↔ stock ↔ liste.
 export const ING={

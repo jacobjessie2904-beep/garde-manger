@@ -150,15 +150,17 @@ SC.review=([id])=>{const pend=st.setting('pendingReview',null);const r=L.recipe(
 
 /* ============ Recettes ============ */
 const recTabs=cur=>Segmented([['recipes','Nos recettes'],['discover','Découvrir'],['favs','Favoris']],cur,{'data-act':'gotab'});
-SC.recipes=()=>{const f=ui.tab.rf||'all';const res=L.reserve();let list=res.map(r=>({r,a:L.availability(r,3)}));
- if(ui.q)list=list.filter(x=>L.norm(x.r.title).includes(L.norm(ui.q)));
+SC.recipes=()=>{const f=ui.tab.rf||'all';const res=L.reserve();const q=(ui.q||'').trim();
+ let list=(q?res.filter(r=>L.matches(r,q)):res).map(r=>({r,a:L.availability(r,3)}));
+ const resIds=new Set(res.map(r=>r.id));const more=q?L.recipes().filter(r=>!resIds.has(r.id)&&L.matches(r,q)):[];
  if(f==='ok')list=list.filter(x=>!x.a.missing.length);if(f==='fast')list=list.filter(x=>x.r.time<=25);
  return {active:'recipes',html:`
  ${TitleHeader('Recettes',res.length?pluralize(res.length,'recette')+' dans nos recettes':'Nos recettes',IconButton('plus','Ajouter une recette',{'data-go':'addrecipe'}))}
  ${recTabs('recipes')}
  ${!res.length?`<div class="empty">${icon('heart',40)}<p class="strong">Nos recettes est encore vide</p><p>Les recettes que vous aimez dans Découvrir (« J’aime » ou « Coup de cœur ») arrivent ici.</p>${Button('Découvrir des recettes',{'data-go':'discover'})}</div>`:`${Search('Rechercher une recette…',ui.q,{'data-input':'q'})}
  <div class="chips">${[['all','Toutes'],['ok','Faisables maintenant'],['fast','Rapides']].map(([v,l])=>Chip(l,{as:'button',state:f===v?'on':'','data-act':'rf','data-v':v,'aria-pressed':f===v})).join('')}</div>
- ${list.length?`<div class="grid2">${list.map(({r,a})=>RecipeTile(r,{'data-go':'recipe/'+r.id,metas:[['clock',r.time+' min'],a.missing.length?['shopping-cart','manque '+a.missing.length]:['check','en stock']]})).join('')}</div>`:'<div class="empty">Aucune recette ne correspond.</div>'}
+ <div id="results">${list.length?`<div class="grid2">${list.map(({r,a})=>RecipeTile(r,{'data-go':'recipe/'+r.id,metas:[['clock',r.time+' min'],a.missing.length?['shopping-cart','manque '+a.missing.length]:['check','en stock']]})).join('')}</div>`:(more.length?'':'<div class="empty">Aucune recette ne correspond.</div>')}
+ ${more.length?`${SectionHeader('Pas encore dans nos recettes · '+more.length)}<div class="list">${more.map(r=>RecipeRow(r,r.time+' min'+(r.cuisine?' · '+r.cuisine:''),{'data-go':'recipe/'+r.id})).join('')}</div>`:''}</div>
  `}`}};
 
 SC.discover=()=>{const pool=L.recipes().filter(r=>!L.reactionOf(r.id));const r=pool[0];
@@ -199,7 +201,7 @@ SC.addrecipe=()=>({nav:false,html:`
 /* ============ Stock ============ */
 SC.stock=()=>{const place=ui.tab.place||'all';let ps=L.products().filter(p=>(p.qty??1)>0||p.low||place==='all');
  const counts=Object.fromEntries(Object.keys(PLACES).map(k=>[k,L.products().filter(p=>p.place===k&&(p.qty??1)>0).length]));
- if(place!=='all')ps=ps.filter(p=>p.place===place);if(ui.q)ps=ps.filter(p=>L.norm(p.name).includes(L.norm(ui.q)));
+ if(place!=='all')ps=ps.filter(p=>p.place===place);if(ui.q)ps=ps.filter(p=>L.norm(p.name).includes(L.norm(ui.q).trim()));
  ps.sort((a,b)=>(L.daysLeft(a)??999)-(L.daysLeft(b)??999)||a.name.localeCompare(b.name));
  const exp=L.expiringSoon().length;const out=L.products().filter(p=>L.level(p)!=='ok').length;
  return {active:'stock',fab:true,html:`
@@ -208,8 +210,8 @@ SC.stock=()=>{const place=ui.tab.place||'all';let ps=L.products().filter(p=>(p.q
  ${Search('Rechercher dans le stock…',ui.q,{'data-input':'q'})}
  ${L.products().length?`<div class="row">${StatTile(exp,'à consommer vite','clock',{tone:exp?'al':'','data-act':'place','data-v':'all'})}${StatTile(out,'bas ou épuisés','warn',{'data-go':'courses'})}</div>`:''}
  <div class="hscroll chips">${[['all','Tout'],...Object.entries(PLACES)].map(([k,l])=>Chip(k==='all'?l:`${l} · ${counts[k]}`,{as:'button',state:place===k?'on':'','data-act':'place','data-v':k,'aria-pressed':place===k})).join('')}</div>
- ${ps.length?`<div class="list">${ps.map(p=>ProductRow(p,{'data-go':'product/'+p.id})).join('')}</div>`
- :`<div class="empty">${icon('fridge',40)}<p>${L.products().length?'Rien ici.':'Le stock est vide.'}</p>${L.products().length?'':Button('Ajouter des produits',{style:'secondary','data-act':'fab'})}</div>`}`}};
+ <div id="results">${ps.length?`<div class="list">${ps.map(p=>ProductRow(p,{'data-go':'product/'+p.id})).join('')}</div>`
+ :`<div class="empty">${icon('fridge',40)}<p>${L.products().length?'Rien ici.':'Le stock est vide.'}</p>${L.products().length?'':Button('Ajouter des produits',{style:'secondary','data-act':'fab'})}</div>`}</div>`}};
 
 SC.product=([id])=>{const p=st.get('products',id);if(!p)return SC.stock();return {nav:false,html:`
  ${Header(p.name,{back:'stock',right:IconButton('trash','Supprimer',{'data-act':'delprod','data-id':p.id})})}

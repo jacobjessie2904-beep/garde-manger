@@ -9,12 +9,18 @@ let db=blank();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)db={...blank(),...s,data:{...blank().data,...s.data}};}catch(e){}
 const listeners=new Set();
 export const onChange=fn=>listeners.add(fn);
-const emit=()=>listeners.forEach(f=>{try{f()}catch(e){console.error(e)}});
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+// Un seul rafraîchissement d'écran par salve de modifications (sync, liste de courses…).
+let emitT=null;
+const emit=()=>{if(emitT)return;emitT=setTimeout(()=>{emitT=null;listeners.forEach(f=>{try{f()}catch(e){console.error(e)}});},16);};
+// Sauvegarde locale regroupée : écrire tout le stockage à chaque modification ralentissait l'app.
+let persistT=null;
+const persistNow=()=>{clearTimeout(persistT);persistT=null;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){console.warn('stockage plein',e)}};
+const persist=()=>{if(!persistT)persistT=setTimeout(persistNow,400);};
+window.addEventListener('pagehide',persistNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)persistNow();});
 
 export const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 export const me=()=>db.me;
-export const setMe=n=>{db.me=n;persist();emit();};
+export const setMe=n=>{db.me=n;persistNow();emit();};
 export const household=()=>({id:db.household,code:db.code});
 export const all=kind=>Object.values(db.data[kind]||{}).filter(x=>!x._deleted);
 export const get=(kind,id)=>{const x=db.data[kind]?.[id];return x&&!x._deleted?x:null};
@@ -60,11 +66,14 @@ let flushing=false;
 async function flush(force){
   if(!syncEnabled()||!db.household||flushing||!db.queue.length)return;
   flushing=true;
-  try{const c=await client();const seen=new Set();const rows=[];
-    for(const [k,id] of db.queue){const key=k+'/'+id;if(seen.has(key))continue;seen.add(key);rows.push({household:db.household,kind:k,id,data:db.data[k][id]});}
+  let sent=0;
+  try{const c=await client();const seen=new Set();const rows=[];sent=db.queue.length;
+    for(const [k,id] of db.queue.slice(0,sent)){const key=k+'/'+id;if(seen.has(key))continue;seen.add(key);rows.push({household:db.household,kind:k,id,data:db.data[k][id]});}
     const {error}=await c.from('entries').upsert(rows,{onConflict:'household,kind,id'});
-    if(error)throw error;db.queue=[];persist();online=true;
-  }catch(e){online=false;console.warn('sync',e);}finally{flushing=false;}
+    if(error)throw error;db.queue=db.queue.slice(sent);persist();online=true;
+  }catch(e){online=false;sent=0;console.warn('sync',e);}finally{flushing=false;}
+  // Des modifications faites pendant l'envoi : on les envoie à leur tour (elles étaient perdues avant).
+  if(sent&&db.queue.length)setTimeout(()=>flush(),50);
 }
 function subscribe(){
   if(channel||!sb)return;
@@ -78,7 +87,7 @@ export async function startSync(){
   try{await pull();subscribe();}catch(e){online=false;console.warn(e);}
 }
 window.addEventListener('online',()=>flush());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syncEnabled()&&db.household)pull().catch(()=>{});});
+let lastPull=0;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syncEnabled()&&db.household&&Date.now()-lastPull>120000){lastPull=Date.now();pull().catch(()=>{});}else if(!document.hidden)flush();});
 
 /* Analyse ticket / facture via la fonction Supabase « parse-receipt » (clé IA côté serveur). */
 export async function parseReceipt(file,kind){

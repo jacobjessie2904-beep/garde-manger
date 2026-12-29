@@ -31,6 +31,11 @@ export const recipe=id=>recipes().find(r=>r.id===id)||(st.get('recipes',id)&&wit
 export const inReserve=r=>!r.sample&&!RECIPES.some(x=>x.id===r.id)||MEMBERS.some(m=>['like','love'].includes(reactionOf(r.id,m)));
 export const reserve=()=>recipes().filter(inReserve);
 
+/* Recherche : titre, cuisine, ingrédients ; tous les mots doivent correspondre (« tofu riz »). */
+export function matches(r,q){const words=norm(q).split(' ').filter(Boolean);if(!words.length)return true;
+  const hay=norm([r.title,r.cuisine,r.desc,...(r.ing||[]).map(i=>i[3]||ingName(i[0]))].join(' '));
+  return words.every(w=>hay.includes(w)||hay.includes(w.replace(/(s|x)$/,'')));}
+
 /* portions : dim → sam. 3 par défaut, 4 le jeudi et le dimanche */
 export const DAYS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 export const portionsFor=(d=new Date().getDay())=>st.setting('portions',[4,3,3,3,4,3,3])[d];
@@ -142,10 +147,11 @@ export function buildList(){
     st.put('list',{id,cycle:cyc,auto:true,key:i.key,name:i.name,qty:need,unit:i.unit,aisle:i.aisle,shop:AISLES[i.aisle]?.shop||'lf',for:fr,done:old?.done||false},{silent:true});
   }
   for(const x of Object.values(prev))if(!keep.has(x.id))st.put('list',{...x,_deleted:true},{silent:true});
-  st.put('settings',{id:'listSig:'+cyc,v:listSig()},{silent:true});
+  try{localStorage.setItem('gm-listsig:'+cyc,listSig());}catch(e){}
 }
 /* Si les choix de recettes ont changé (chez l'un ou l'autre, ou une recette n'est plus aimée), on remet la liste à jour. */
-export function syncList(){const cyc=cycleId();const built=st.setting('listSig:'+cyc,null);
+// La « signature » est gardée sur ce téléphone seulement : sinon deux téléphones pouvaient se renvoyer la liste en boucle.
+export function syncList(){const cyc=cycleId();let built=null;try{built=localStorage.getItem('gm-listsig:'+cyc);}catch(e){}
   if(built===null&&!st.all('list').some(x=>x.cycle===cyc&&x.auto))return false;
   if(built===listSig())return false;buildList();return true;}
 export const listItems=(shop)=>st.all('list').filter(x=>x.cycle===cycleId()&&(!shop||x.shop===shop));

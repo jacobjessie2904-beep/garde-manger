@@ -1,4 +1,4 @@
-import {RECIPES,ING,AISLES} from './data.js';
+import {RECIPES,ING,AISLES,fallbackPhoto} from './data.js';
 import * as st from './store.js';
 
 export const MEMBERS=['Jessie','Flo'];
@@ -25,7 +25,7 @@ export function recipes(){const mine=st.all('recipes').filter(r=>!r.draft);const
   const hidden=new Set(st.setting('hiddenSamples',[]));
   return [...mine,...RECIPES.filter(r=>!ids.has(r.id)&&!hidden.has(r.id))].map(withPhoto);}
 // Photo choisie par nous (prise ou importée depuis le téléphone), prioritaire sur la photo d'illustration.
-const withPhoto=r=>{const p=st.setting('photo:'+r.id,null);return p?{...r,photo:p}:r;};
+const withPhoto=r=>{const p=st.setting('photo:'+r.id,null);const fb=fallbackPhoto(r);return {...r,photo:p||r.photo||fb,fb};};
 export const recipe=id=>recipes().find(r=>r.id===id)||(st.get('recipes',id)&&withPhoto(st.get('recipes',id)));
 // « Nos recettes » (la réserve) = recettes aimées par l'un de nous dans Découvrir, ou ajoutées par nous.
 export const inReserve=r=>!r.sample&&!RECIPES.some(x=>x.id===r.id)||MEMBERS.some(m=>['like','love'].includes(reactionOf(r.id,m)));

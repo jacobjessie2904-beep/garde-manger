@@ -303,5 +303,14 @@ for(const r of RECIPES)if(!r.photo&&EXTRA_PHOTOS[r.id])r.photo=ph('photo-'+EXTRA
 // Photos d'exemple supplémentaires (Unsplash, licence libre) pour les recettes ajoutées plus tard.
 export const PHOTO_BANK={curry:ph('photo-1587040690786-b091531837a2'),risotto:ph('photo-1712407881629-a8ca82a3c64f'),gyoza:ph('photo-1684866907269-2248f7334a09'),ramen:ph('photo-1612927601601-6638404737ce'),nouilles:ph('photo-1679279726940-be5ce80c632c'),gratin:ph('photo-1671022312142-d2de87bc4cc7'),padsee:ph('photo-1672842035316-d21a9a5614d1'),welcome:ph('photo-1631021967410-02c235efd7fc')};
 
+// Photo de secours par type de plat : utilisée quand une recette n'a pas de photo, ou que la sienne ne se charge pas.
+const FB=[[/ramen|nouille|soba|udon|pho/,'photo-1612927601601-6638404737ce'],[/pad tha|wok|saute/,'photo-1619683548293-c74defe8d5d2'],[/curry|dal|lentille/,'photo-1612257416648-ee7a6c533b4f'],
+ [/chili|haricot|cassoulet/,'photo-1666819632298-fe15dc7d4c34'],[/gratin|tartiflette|lasagne/,'photo-1671022312142-d2de87bc4cc7'],[/risotto/,'photo-1712407881629-a8ca82a3c64f'],
+ [/gyoza|ravioli|raviole|dumpling|samoussa|nem/,'photo-1684866907269-2248f7334a09'],[/feuille de riz|rouleau|spring/,'photo-1761315413537-b7bf6248050e'],
+ [/shakshuka|oeuf|omelette/,'photo-1590412200988-a436970781fa'],[/bibimbap|coreen/,'photo-1600289031464-74d374b64991'],[/pate|penne|spaghetti|linguine|tagliatelle|lasagne/,'photo-1612966893103-790e549a2ab1'],
+ [/soupe|veloute|creme de|bouillon|potage/,'photo-1476718406336-bb5a9690ee2a'],[/salade|bowl|buddha|quinoa/,'photo-1505576633757-0ac1084af824'],[/tofu/,'photo-1619683548293-c74defe8d5d2']];
+export function fallbackPhoto(r){const t=String(r.title+' '+(r.cuisine||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  for(const [re,id] of FB)if(re.test(t))return ph(id);return ph('photo-1631021967410-02c235efd7fc');}
+
 // Produits courants pour démarrer le stock (cochés à la main au premier lancement).
 export const COMMON=['feuilles_riz','tofu','oeufs','pates','riz','lentilles_corail','pois_chiches','haricots_rouges','tomates_pelees','lait_coco','mais','soja','curry','cumin','paprika','huile','sesame','oignon','ail','gingembre','carotte','courgette','poivron','brocoli','epinards','salade','feta','parmesan','pain','citron_vert','herbes','coriandre','concombre','soba','pesto_rouge','gochujang'];

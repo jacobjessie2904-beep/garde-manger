@@ -239,7 +239,7 @@ async function setRecipePhoto(id,f){if(!f)return;try{const bmp=await createImage
   st.setSetting('photo:'+id,c.toDataURL('image/jpeg',.72));toast('Photo mise à jour');}catch(e){toast('Impossible de lire cette image');}}
 /* ---------- import d'une recette partagée ---------- */
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob);});
-async function shrink(blob){try{const bmp=await createImageBitmap(blob);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+async function shrink(blob,max=1600){try{const bmp=await createImageBitmap(blob);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
   c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85));}catch(e){return blob;}}
 async function addImportImages(files){ui.shared=ui.shared||{images:[]};ui.shared.images=ui.shared.images||[];
   for(const f of [...files].slice(0,6-ui.shared.images.length)){const s=await shrink(f);ui.shared.images.push({mime:'image/jpeg',data:await b64(s)});}render(false);}
@@ -257,7 +257,9 @@ async function runImport(extra){const sh=ui.shared||{};if(!sh.url&&!extra&&!(sh.
   try{const d=await st.importRecipe({url:sh.url||null,text:[sh.text,extra].filter(Boolean).join('\n')||null,images:sh.images||[]});
     ui.importing=false;
     if(!d.recipe){ui.importMsg=sh.url&&/instagram/.test(sh.url)?'Instagram n’a pas donné la légende de ce post.':'Aucune recette trouvée.';render(false);return;}
-    const r=L.fromImport(d.recipe,sh.url);st.put('recipes',r);ui.shared=null;ui.sharedLoaded=false;ui.portions=null;
+    const r=L.fromImport(d.recipe,sh.url);st.put('recipes',r);
+    if(d.photo?.data)try{const bl=await (await fetch('data:'+d.photo.mime+';base64,'+d.photo.data)).blob();const sm=await shrink(bl);
+      const c=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(sm);});st.setSetting('photo:'+r.id,c);}catch(e){console.warn(e);}ui.shared=null;ui.sharedLoaded=false;ui.portions=null;
     toast('« '+r.title+' » ajoutée à Nos recettes');go('recipe/'+r.id);
   }catch(e){ui.importing=false;ui.importMsg=/import-recipe|404|Failed to send/i.test(e.message)?'La fonction d’import n’est pas encore installée dans Supabase.':'Échec : '+e.message;render(false);}}
 window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#/shared'))ui.sharedLoaded=false;});

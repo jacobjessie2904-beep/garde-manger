@@ -26,3 +26,7 @@ for(const f of files){const {default:list,ingredients={},addedBy}=await import('
 const js=`// GÉNÉRÉ par tools/build-catalog.mjs — ne pas modifier à la main.\n// Recettes trouvées sur internet : ingrédients d'après la source, étapes réécrites, lien dans « source ».\nexport const CATALOG_ING=${JSON.stringify(NEW)};\nexport const CATALOG=${JSON.stringify(out)};\n`;
 fs.writeFileSync(new URL('../js/catalog.js',import.meta.url),js);
 console.log(out.length,'recettes ;',Object.keys(NEW).length,'nouveaux ingrédients');
+
+// Vérifie qu'aucune recette n'est publiée sans photo.
+import {execFileSync} from 'node:child_process';
+execFileSync(process.execPath,[new URL('./check-photos.mjs',import.meta.url).pathname],{stdio:'inherit'});

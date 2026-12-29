@@ -104,7 +104,7 @@ SC.quick=()=>{const left=L.leftovers();const fast=L.propose('short').slice(0,4);
 /* ============ Recette ============ */
 SC.recipe=([id])=>{const r=L.recipe(id);if(!r)return SC.recipes();const p=ui.portions??L.portionsFor();const a=L.availability(r,p);
  return {nav:false,full:true,html:`
- <div style="position:relative">${Photo(r.photo,'',r.title,'height:320px;border-radius:0;')}
+ <div style="position:relative">${Photo(r.photo,'',r.title,'height:320px;border-radius:0;',r.fb)}
   <div class="header" style="position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:16px;right:16px">${IconButton('arrow-left','Retour',{'data-go':'back'})}${IconButton('heart',L.reactionOf(r.id)==='love'?'Retirer des coups de cœur':'Coup de cœur',{'data-act':'love','data-id':r.id})}</div>
   <label class="btn secondary" style="position:absolute;right:16px;bottom:48px;width:auto;min-height:40px;padding:8px 14px;font-size:14px">${icon('camera',18)}Changer la photo<input type="file" hidden accept="image/*" data-file="rphoto" data-id="${esc(r.id)}"></label></div>
  <div class="card xl" style="margin-top:-32px;position:relative;border-radius:32px 32px 0 0;min-height:60dvh;gap:20px;padding-bottom:140px">

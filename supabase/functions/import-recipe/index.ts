@@ -35,7 +35,21 @@ async function pageText(url: string) {
   // Recette structurée (schema.org) si le site en publie une
   const ld = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n").slice(0, 40000);
   const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 30000);
-  return { og: decode(og), ld, body: /instagram\.com/.test(u.host) ? "" : decode(body) };
+  const image = decode(meta("og:image") ?? meta("twitter:image") ?? "");
+  return { og: decode(og), ld, body: /instagram\.com/.test(u.host) ? "" : decode(body), image };
+}
+
+// Photo de la source (vignette du reel, photo du site), renvoyée en base64 car ces liens expirent.
+async function fetchPhoto(src: string) {
+  try {
+    const r = await fetch(src, { headers: { "User-Agent": "Mozilla/5.0" } });
+    const mime = r.headers.get("content-type") ?? "";
+    if (!r.ok || !mime.startsWith("image/")) return null;
+    const buf = new Uint8Array(await r.arrayBuffer());
+    if (buf.length > 3_000_000) return null;
+    let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    return { data: btoa(bin), mime };
+  } catch (_) { return null; }
 }
 
 const PROMPT = `Tu reçois une recette (légende Instagram, page web, texte collé et/ou captures d'écran).
@@ -57,9 +71,11 @@ Deno.serve(async (req) => {
     const key = Deno.env.get("GEMINI_API_KEY");
     if (!key) throw new Error("GEMINI_API_KEY non configurée");
     let source = "";
+    let photo: { data: string; mime: string } | null = null;
     if (url) {
       try {
         const p = await pageText(url);
+        if (p.image) photo = await fetchPhoto(p.image);
         source = [p.og && `Légende / description :\n${p.og}`, p.ld && `Données de recette :\n${p.ld}`, p.body && `Texte de la page :\n${p.body}`].filter(Boolean).join("\n\n");
       } catch (_) { /* page illisible : on continue avec le texte et les images */ }
     }
@@ -103,7 +119,7 @@ Deno.serve(async (req) => {
     const out = await res.json();
     const recipe = JSON.parse(out?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}");
     if (!recipe.isRecipe || !(recipe.ingredients ?? []).length) return json({ needText: true, recipe: null });
-    return json({ recipe });
+    return json({ recipe, photo });
   } catch (e) {
     return json({ error: String((e as Error).message ?? e) }, 400);
   }

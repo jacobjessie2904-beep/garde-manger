@@ -295,7 +295,7 @@ SC.pick=()=>{const me=st.me(),ot=L.other();const sel=new Set(L.picksOf(me));cons
  ${Progress(Math.min(sel.size,14)/14*100,'Recettes choisies')}
  <p class="sec">Seulement les recettes que l’un de vous aime, les dernières aimées en premier. La liste de courses se met à jour toute seule.</p>
  ${Search('Rechercher une recette…',ui.q,{'data-input':'q'})}
- <div id="results">${n?sec('Aimées par vous deux',C.both)+sec('Aimées par '+me,C[me])+sec('Aimées par '+ot,C[ot])+sec('Accompagnements & apéros',C.sides)
+ <div id="results">${n?sec('Aimées par vous deux',C.both)+sec('Aimées par '+me,C[me])+sec('Aimées par '+ot,C[ot])+sec('Accompagnements, apéros & desserts',C.sides)
  :`<div class="empty">${icon(q?'search':'heart',40)}<p>${q?'Aucune recette aimée ne correspond.':'Aucune recette aimée pour l’instant.'}</p></div>`}</div>
  ${Button('Noter d’autres recettes dans Découvrir',{style:'ghost','data-go':'discover'})}
  ${Sticky(Button(sel.size>=14?'Valider mes 14 recettes':`Valider ${pluralize(sel.size,'recette')}`,{'data-act':'pickdone',disabled:!sel.size}))}`}};

@@ -100,7 +100,7 @@ const ACT={
   nextidea:()=>{ui.tonightIdx=(ui.tonightIdx||0)+1;render(true);},
   love:d=>react(d.id,L.reactionOf(d.id)==='love'?null:'love'),
   missing:d=>{const r=L.recipe(d.id);const a=L.availability(r,ui.portions??L.portionsFor());
-    for(const m of a.missing)st.put('list',{cycle:L.cycleId(),key:m.key,name:m.name,qty:m.qty,unit:m.unit,aisle:m.aisle,shop:'mag',for:[r.title],done:false},{silent:true});
+    for(const m of a.missing)L.addToList({key:m.key,name:m.name,qty:m.qty,unit:m.unit,aisle:m.aisle,for:[r.title]});
     st.put('settings',{id:'touch',v:Date.now()});toast(`${a.missing.length} article(s) ajouté(s) à la liste Magasin`);},
   startcook:d=>{ui.cook={step:0,left:L.recipe(d.id).steps[0].timer||0,run:false};wake(true);go('cook/'+d.id);},
   stepd:d=>{const r=L.recipe(params[0]);ui.cook.step=Math.max(0,Math.min(r.steps.length-1,ui.cook.step+Number(d.v)));stopTimer();ui.cook.left=r.steps[ui.cook.step].timer||0;render(true);},
@@ -142,8 +142,8 @@ const ACT={
   buildlist:()=>{L.buildList();st.put('settings',{id:'touch',v:Date.now()});go('list');},
   additem:()=>sheet(`<h2>Ajouter un article</h2><label class="field"><span>Article</span><input class="input" id="newitem" list="inglist2" autocomplete="off"></label><datalist id="inglist2">${Object.values(ING).map(([n])=>`<option value="${esc(n)}">`).join('')}</datalist>${Button('Ajouter',{'data-act':'additemok'})}`),
   additemok:()=>{const name=document.getElementById('newitem').value.trim();if(!name)return;const key=L.guessKey(name);const aisle=key?L.ingAisle(key):'epicerie';
-    closeLayers();st.put('list',{cycle:L.cycleId(),key,name,qty:1,unit:key?L.ingUnit(key):'pc',aisle,shop:'mag',done:false});},
-  tick:d=>{const x=st.get('list',d.id);st.put('list',{...x,done:!x.done});},
+    closeLayers();L.addToList({key,name:key?L.ingName(key):name,qty:1,unit:key?L.ingUnit(key):'pc',aisle});st.put('settings',{id:'touch',v:Date.now()});},
+  tick:d=>{const xs=String(d.ids||d.id).split(',').map(id=>st.get('list',id)).filter(Boolean);const v=!xs.every(x=>x.done);for(const x of xs)st.put('list',{...x,done:v});},
   bought:()=>{const its=L.listItems().filter(x=>x.done);for(const x of its){L.addToStock({key:x.key,name:x.name,qty:x.qty,unit:x.unit,source:'achat'});st.del('list',x.id);}
     st.put('settings',{id:'touch',v:Date.now()});toast(its.length?its.length+' produits ajoutés au stock':'Cochez d’abord ce que vous avez acheté');if(its.length)go('stock');},
   newcycle:()=>sheet(`<h2>Nouveau cycle de courses ?</h2><p class="sec">Les choix de recettes repartent de zéro. Les articles non achetés restent sur la liste.</p>${Button('Commencer',{'data-act':'newcycleok'})}${Button('Annuler',{style:'secondary','data-close':'1'})}`),

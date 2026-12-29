@@ -158,6 +158,20 @@ export function buildList(){
 export function syncList(){const cyc=cycleId();let built=null;try{built=localStorage.getItem('gm-listsig:'+cyc);}catch(e){}
   if(built===null&&!st.all('list').some(x=>x.cycle===cyc&&x.auto))return false;
   if(built===listSig())return false;buildList();return true;}
+/* Même ingrédient plusieurs fois (recettes différentes, ajout à la main…) : une seule ligne, quantités additionnées,
+   avec la liste des recettes concernées. Les unités compatibles sont converties (c. à café → c. à soupe, kg → g, l → ml). */
+const CANON={cc:['cs',1/3],kg:['g',1000],l:['ml',1000]};
+export function mergedList(){const out={};
+  for(const x of listItems()){const k=x.key||('n:'+norm(x.name));const m=(out[k]??={key:x.key,name:x.name,aisle:x.aisle,ids:[],qty:{},for:[],done:true});
+    m.ids.push(x.id);m.done=m.done&&!!x.done;for(const f of x.for||[])if(!m.for.includes(f))m.for.push(f);
+    const u=x.unit||'pc';if(x.qty!=null)m.qty[u]=(m.qty[u]||0)+x.qty;}
+  // on ne convertit que si deux unités compatibles se mélangent (sinon « 2 cc » reste « 2 cc »)
+  for(const m of Object.values(out))for(const [u,[to,f]] of Object.entries(CANON))if(m.qty[u]!=null&&m.qty[to]!=null){m.qty[to]+=m.qty[u]*f;delete m.qty[u];}
+  return Object.values(out).map(m=>({...m,label:Object.entries(m.qty).map(([u,q])=>u==='ml'&&q>=1000?fmtQty(q/1000,'l'):u==='g'&&q>=1000?fmtQty(Math.round(q/100)/10,'kg'):fmtQty(u==='cs'?Math.round(q*10)/10:q,u)).join(' + ')}));}
+/* Ajout d'un article : s'il est déjà sur la liste (pas encore acheté), on augmente la quantité au lieu de créer un doublon. */
+export function addToList(it){const ex=listItems().find(x=>!x.done&&!x.auto&&x.key&&x.key===it.key&&x.unit===it.unit);
+  if(ex)return st.put('list',{...ex,qty:Math.round(((ex.qty||0)+(it.qty||0))*10)/10,for:[...new Set([...(ex.for||[]),...(it.for||[])])]},{silent:true});
+  return st.put('list',{cycle:cycleId(),shop:'mag',done:false,...it},{silent:true});}
 // Tout s'achète en magasin (plus de commande La Fourche) : le paramètre « shop » n'est plus utilisé.
 export const listItems=()=>st.all('list').filter(x=>x.cycle===cycleId());
 

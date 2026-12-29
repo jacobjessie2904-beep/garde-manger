@@ -196,6 +196,8 @@ textarea.input{min-height:120px;resize:vertical}
 .task.on .box{background:var(--accent-primary);box-shadow:none}
 .task.on .t{color:var(--text-tertiary);text-decoration:line-through}
 .task .t{flex:1;font:var(--t-body)}
+.task .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.task .tag{display:inline-block;font:var(--t-caption);color:var(--text-secondary);padding:2px 8px;border-radius:var(--radius-full);background:var(--bg-subtle);box-shadow:inset 0 0 0 1px var(--border-default);text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .list{display:flex;flex-direction:column;gap:8px}
 
 /* ---------- StepCard ---------- */

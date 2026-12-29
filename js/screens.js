@@ -299,12 +299,12 @@ SC.pick=()=>{const me=st.me(),ot=L.other();const sel=new Set(L.picksOf(me));cons
 
 // Ordre des rayons dans un magasin : frais d'abord, surgelés à la fin (chaîne du froid).
 const AISLE_ORDER=['legumes','frais','epicerie','conserves','condiments','surgeles','maison'];
-SC.list=()=>{const its=L.listItems();const groups={};for(const x of its)(groups[AISLES[x.aisle]?x.aisle:'autres']??=[]).push(x);
+SC.list=()=>{const its=L.mergedList();const groups={};for(const x of its)(groups[AISLES[x.aisle]?x.aisle:'autres']??=[]).push(x);
  const left=its.filter(x=>!x.done).length;const keys=[...AISLE_ORDER,'autres'].filter(k=>groups[k]);
  return {nav:false,html:`
  ${Header('Liste de courses',{back:'courses',sub:its.length?pluralize(left,'article')+' à acheter':'',right:IconButton('plus','Ajouter un article',{'data-act':'additem'})})}
  ${its.length?keys.map(a=>{const xs=groups[a].sort((x,y)=>x.done-y.done||x.name.localeCompare(y.name,'fr'));const n=xs.filter(x=>!x.done).length;
-   return `${SectionHeader((AISLES[a]?.n||'Autres')+(n?' · '+n:' ✓'))}<div class="list">${xs.map(x=>TaskRow(`${x.name} · ${L.fmtQty(x.qty,x.unit)}`,x.for?.length?'pour '+x.for.slice(0,2).join(', '):'',x.done,{'data-act':'tick','data-id':x.id})).join('')}</div>`;}).join('')
+   return `${SectionHeader((AISLES[a]?.n||'Autres')+(n?' · '+n:' ✓'))}<div class="list">${xs.map(x=>TaskRow(`${x.name} · ${x.label}`,'',x.done,{'data-act':'tick','data-ids':x.ids.join(','),'aria-label':`${x.name}, ${x.label}${x.for.length?', pour '+x.for.join(', '):''}`},x.for)).join('')}</div>`;}).join('')
  :`<div class="empty">${icon('shopping-cart',40)}<p>Rien à acheter pour l’instant.</p></div>`}
  ${its.some(x=>x.done)?Sticky(Button('C’est acheté : ranger dans le stock',{style:'accent','data-act':'bought'})):''}`}};
 

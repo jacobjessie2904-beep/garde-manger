@@ -14,7 +14,7 @@ const today=()=>new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numer
 SC.welcome=()=>({nav:false,html:`
  ${Photo(PHOTO_BANK.welcome,'','Légumes sur une table')}
  <h1 class="display">Garde-manger<br><span class="mute">cuisiner avec ce qu’on a.</span></h1>
- <div class="stack-8">${[['clock','Ce soir : une idée selon votre temps et votre stock'],['shopping-cart','Courses : 14 recettes chacun, une liste prête'],['heart','Des propositions qui apprennent vos goûts']].map(([i,t])=>`<div class="row">${icon(i,20)}<span class="label">${t}</span></div>`).join('')}</div>
+ <div class="stack-8">${[['clock','Ce soir : une idée selon votre temps et votre stock'],['shopping-cart','Courses : vos recettes de la semaine, une liste prête'],['heart','Des propositions qui apprennent vos goûts']].map(([i,t])=>`<div class="row">${icon(i,20)}<span class="label">${t}</span></div>`).join('')}</div>
  <h2>Qui es-tu ?</h2>
  <div class="btns">${L.MEMBERS.map(m=>Button(m,{style:'secondary','data-act':'setme','data-v':m})).join('')}</div>`,
  css:'welcome'});
@@ -65,7 +65,7 @@ SC.home=()=>{const exp=L.expiringSoon();const p=L.portionsFor();const ot=L.other
  ${toRate?Banner('tip',`C’était comment, ${toRate.title} ?`,'Ton avis améliore les propositions.',{icon:'star',action:Button('Noter',{size:'m','data-go':'review/'+toRate.id})}):''}
  ${SectionHeader('À faire')}
  <div class="list">
-  <button class="task" data-go="pick" style="${mine<14?'box-shadow:inset 0 0 0 2px var(--bg-inverse)':''}">${icon('shopping-cart',24)}<span class="grow"><b class="strong" style="display:block">Préparer mes courses</b><span class="caption">${ot} ${theirs>=14?'a fini ✓':theirs+'/14'} · toi ${mine}/14</span></span>${icon('chevron-right',20)}</button>
+  <button class="task" data-go="pick" style="${!mine?'box-shadow:inset 0 0 0 2px var(--bg-inverse)':''}">${icon('shopping-cart',24)}<span class="grow"><b class="strong" style="display:block">Préparer mes courses</b><span class="caption">Toi : ${pluralize(mine,'recette')} · ${ot} : ${theirs}</span></span>${icon('chevron-right',20)}</button>
   ${doable<3?`<button class="task" data-go="courses">${icon('fridge',24)}<span class="grow"><b class="strong" style="display:block">Plus beaucoup de frais</b><span class="caption">De quoi faire ${pluralize(doable,'dîner')} · courses de frais</span></span>${icon('chevron-right',20)}</button>`:''}
  </div>
  ${discover.length?SectionHeader('Vous aimerez peut-être','Découvrir',{'data-go':'discover'})+`<div class="hscroll">${discover.map(r=>RecipeTile(r,{'data-go':'recipe/'+r.id,metas:[['clock',r.time+' min'],r.cuisine?['sparkles',r.cuisine]:null]})).join('')}</div>`:''}
@@ -276,7 +276,7 @@ SC.courses=()=>{const me=st.me(),ot=L.other();const mine=L.picksOf(me).length,th
  ${TitleHeader('Courses','Cycle de commande en cours')}
  <h1 class="display">Préparons<br><span class="mute">les prochaines courses.</span></h1>
  <div class="stack">
-  ${stepCard('1. Choisir 14 recettes',`${me} ${mine}/14 · ${ot} ${theirs}/14`,'book-open','ok',mine>=14,'pick')}
+  ${stepCard('1. Choisir nos recettes',`${me} : ${mine} · ${ot} : ${theirs}`,'book-open','ok',mine+theirs>0,'pick')}
   ${stepCard('2. Vérifier le stock',st.setting('lastCheck',0)?'Fait le '+new Date(st.setting('lastCheck')).toLocaleDateString('fr-FR'):'Pas encore fait','fridge','hi',Date.now()-st.setting('lastCheck',0)<7*864e5,'stockcheck')}
   ${stepCard('3. Liste de courses',items.length?`${pluralize(left,'produit')} à acheter`:'Générée à partir de vos recettes','shopping-cart','al',items.length&&!left,'list')}
  </div>
@@ -291,14 +291,13 @@ SC.pick=()=>{const me=st.me(),ot=L.other();const sel=new Set(L.picksOf(me));cons
  const tile=r=>RecipeTile(r,{on:sel.has(r.id),mk:true,flag:theirs.has(r.id)?'Aussi choisie par '+ot:(since&&Math.max(L.likedAt(r.id,me),L.likedAt(r.id,ot))>since?'Nouveau':null),'data-act':'pickr','data-id':r.id});
  const sec=(t,xs)=>xs.length?`${SectionHeader(t+' · '+xs.length)}<div class="grid2">${xs.map(tile).join('')}</div>`:'';
  return {nav:false,html:`
- ${Header('Choisis 14 recettes',{back:'courses',sub:`${sel.size} sur 14 · ${ot} ${theirs.size}/14`})}
- ${Progress(Math.min(sel.size,14)/14*100,'Recettes choisies')}
+ ${Header('Choisis tes recettes',{back:'courses',sub:`${pluralize(sel.size,'recette')} · ${ot} : ${theirs.size}`})}
  <p class="sec">Seulement les recettes que l’un de vous aime, les dernières aimées en premier. La liste de courses se met à jour toute seule.</p>
  ${Search('Rechercher une recette…',ui.q,{'data-input':'q'})}
  <div id="results">${n?sec('Aimées par vous deux',C.both)+sec('Aimées par '+me,C[me])+sec('Aimées par '+ot,C[ot])+sec('Accompagnements, apéros & desserts',C.sides)
  :`<div class="empty">${icon(q?'search':'heart',40)}<p>${q?'Aucune recette aimée ne correspond.':'Aucune recette aimée pour l’instant.'}</p></div>`}</div>
  ${Button('Noter d’autres recettes dans Découvrir',{style:'ghost','data-go':'discover'})}
- ${Sticky(Button(sel.size>=14?'Valider mes 14 recettes':`Valider ${pluralize(sel.size,'recette')}`,{'data-act':'pickdone',disabled:!sel.size}))}`}};
+ ${Sticky(Button(`Valider ${pluralize(sel.size,'recette')}`,{'data-act':'pickdone',disabled:!sel.size}))}`}};
 
 SC.list=()=>{const shop=ui.tab.shop||'lf';const its=L.listItems(shop);const groups={};for(const x of its)(groups[x.aisle]??=[]).push(x);
  const n=s=>L.listItems(s).filter(x=>!x.done).length;
@@ -334,7 +333,7 @@ SC.notifs=()=>{const items=[];const pend=st.setting('pendingReview',null);
  if(pend)items.push(['heart','Donner ton avis sur le dernier repas','review']);
  for(const p of L.expiringSoon())items.push(['clock',`${p.name} : ${L.daysLeft(p)<=0?'à consommer aujourd’hui':'à consommer sous '+L.daysLeft(p)+' j'}`,'tonight/long']);
  if(Date.now()-st.setting('lastCheck',0)>6*864e5)items.push(['fridge','Point stock de la semaine','stockcheck']);
- const mine=L.picksOf(st.me()).length;if(mine<14)items.push(['shopping-cart',`Choisir tes recettes (${mine}/14)`,'pick']);
- if(L.picksOf(L.other()).length>=14)items.push(['check-circle',`${L.other()} a choisi ses 14 recettes`,'courses']);
+ const mine=L.picksOf(st.me()).length;if(!mine)items.push(['shopping-cart','Choisir tes recettes pour les courses','pick']);
+ {const n=L.picksOf(L.other()).length;if(n)items.push(['check-circle',`${L.other()} a choisi ${pluralize(n,'recette')}`,'courses']);}
  return {nav:false,html:`${Header('Rappels',{back:'home'})}
  ${items.length?`<div class="list">${items.map(([ic,t,g])=>`<button class="prow" data-go="${g}"><span class="thumb">${icon(ic,20)}</span><span class="grow body">${esc(t)}</span>${icon('chevron-right',20)}</button>`).join('')}</div>`:'<div class="empty">Rien pour l’instant.</div>'}`}};

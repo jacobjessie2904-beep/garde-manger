@@ -34,6 +34,7 @@ function render(top){
   bindDrop();
 }
 st.onChange(()=>render(false));
+try{L.purgeEmpty();}catch(e){}
 
 async function copy(t){try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}}
 /* ---------- toasts & feuilles ---------- */

@@ -41,7 +41,9 @@ export const DAYS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Sam
 export const portionsFor=(d=new Date().getDay())=>st.setting('portions',[4,3,3,3,4,3,3])[d];
 
 /* ---------- stock ---------- */
-export const products=()=>st.all('products');
+export const products=()=>st.all('products').filter(p=>p.qty==null||Number(p.qty)>0);
+// Nettoie les produits finis enregistrés avant cette règle (ou reçus de l'autre téléphone).
+export function purgeEmpty(){for(const p of st.all('products'))if(p.qty!=null&&Number(p.qty)<=0)st.put('products',p,{silent:true});}
 export const keyOf=p=>p.key||(p.place==='restes'?null:guessKey(p.name));
 export function stockFor(key){return products().filter(p=>keyOf(p)===key&&p.place!=='restes'&&(p.qty??1)>0);}
 export const daysLeft=p=>p.exp?Math.ceil((new Date(p.exp)-new Date().setHours(0,0,0,0))/864e5):null;

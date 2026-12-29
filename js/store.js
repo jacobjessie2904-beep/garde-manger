@@ -26,6 +26,8 @@ export const all=kind=>Object.values(db.data[kind]||{}).filter(x=>!x._deleted);
 export const get=(kind,id)=>{const x=db.data[kind]?.[id];return x&&!x._deleted?x:null};
 export function put(kind,obj,{silent}={}){
   if(!obj.id)obj.id=uid();
+  // Produit fini (quantité 0) : on le retire du stock au lieu de le garder « épuisé ».
+  if(kind==='products'&&obj.qty!=null&&Number(obj.qty)<=0)obj={...obj,_deleted:true};
   const row={...obj,_at:Date.now(),_by:db.me};
   db.data[kind][obj.id]=row;db.queue.push([kind,obj.id]);persist();flush();if(!silent)emit();return row;
 }

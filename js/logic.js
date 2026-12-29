@@ -128,9 +128,9 @@ const lovePts=id=>MEMBERS.reduce((a,m)=>a+(RX[reactionOf(id,m)]?.[2]||0),0);
 /* Recettes proposées pour les courses : celles que l'un de nous aime, les plus récemment aimées d'abord,
    en commençant par celles qu'on aime tous les deux. */
 export function courseCandidates(){
-  const out={both:[],[MEMBERS[0]]:[],[MEMBERS[1]]:[]};
-  for(const r of reserve()){if(blocked(r.id)||r.side)continue;const by=MEMBERS.filter(m=>['like','love'].includes(reactionOf(r.id,m)));
-    if(!by.length)continue;(by.length>1?out.both:out[by[0]]).push(r);}
+  const out={both:[],[MEMBERS[0]]:[],[MEMBERS[1]]:[],sides:[]};
+  for(const r of reserve()){if(blocked(r.id))continue;const by=MEMBERS.filter(m=>['like','love'].includes(reactionOf(r.id,m)));
+    if(!by.length)continue;(r.side?out.sides:by.length>1?out.both:out[by[0]]).push(r);}
   const last=r=>Math.max(...MEMBERS.map(m=>likedAt(r.id,m)));
   for(const k in out)out[k].sort((a,b)=>last(b)-last(a)||lovePts(b.id)-lovePts(a.id));
   return out;}

@@ -286,15 +286,17 @@ SC.courses=()=>{const me=st.me(),ot=L.other();const mine=L.picksOf(me).length,th
 const stepCard=(t,s,ic,tone,done,go)=>`<button class="timecard t-${tone}" data-go="${go}"><span class="ill">${icon(ic,24)}</span><span class="grow"><b>${esc(t)}</b><span>${esc(s)}</span></span>${done?Chip('Fait',{state:'on',icon:'check'}):Chip('À faire')}</button>`;
 
 SC.pick=()=>{const me=st.me(),ot=L.other();const sel=new Set(L.picksOf(me));const theirs=new Set(L.picksOf(ot));
- const C=L.courseCandidates();const since=L.picksAt(me);const n=C.both.length+C[me].length+C[ot].length;
+ const C=L.courseCandidates();const since=L.picksAt(me);const q=(ui.q||'').trim();
+ if(q)for(const k in C)C[k]=C[k].filter(r=>L.matches(r,q));const n=C.both.length+C[me].length+C[ot].length+C.sides.length;
  const tile=r=>RecipeTile(r,{on:sel.has(r.id),mk:true,flag:theirs.has(r.id)?'Aussi choisie par '+ot:(since&&Math.max(L.likedAt(r.id,me),L.likedAt(r.id,ot))>since?'Nouveau':null),'data-act':'pickr','data-id':r.id});
  const sec=(t,xs)=>xs.length?`${SectionHeader(t+' · '+xs.length)}<div class="grid2">${xs.map(tile).join('')}</div>`:'';
  return {nav:false,html:`
  ${Header('Choisis 14 recettes',{back:'courses',sub:`${sel.size} sur 14 · ${ot} ${theirs.size}/14`})}
  ${Progress(Math.min(sel.size,14)/14*100,'Recettes choisies')}
  <p class="sec">Seulement les recettes que l’un de vous aime, les dernières aimées en premier. La liste de courses se met à jour toute seule.</p>
- ${n?sec('Aimées par vous deux',C.both)+sec('Aimées par '+me,C[me])+sec('Aimées par '+ot,C[ot])
- :`<div class="empty">${icon('heart',40)}<p>Aucune recette aimée pour l’instant.</p></div>`}
+ ${Search('Rechercher une recette…',ui.q,{'data-input':'q'})}
+ <div id="results">${n?sec('Aimées par vous deux',C.both)+sec('Aimées par '+me,C[me])+sec('Aimées par '+ot,C[ot])+sec('Accompagnements & apéros',C.sides)
+ :`<div class="empty">${icon(q?'search':'heart',40)}<p>${q?'Aucune recette aimée ne correspond.':'Aucune recette aimée pour l’instant.'}</p></div>`}</div>
  ${Button('Noter d’autres recettes dans Découvrir',{style:'ghost','data-go':'discover'})}
  ${Sticky(Button(sel.size>=14?'Valider mes 14 recettes':`Valider ${pluralize(sel.size,'recette')}`,{'data-act':'pickdone',disabled:!sel.size}))}`}};
 

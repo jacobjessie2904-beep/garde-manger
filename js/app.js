@@ -19,6 +19,7 @@ window.addEventListener('hashchange',()=>{[route,params]=parse();render(true);})
 
 function render(top){
   if(!st.me()&&!['welcome','household','stockstart'].includes(route)){route='welcome';params=[];}
+  if(['courses','list','home'].includes(route))try{L.syncList();}catch(e){console.error(e);}
   const fn=SC[route]||SC.home;let out;
   try{out=fn(params);}catch(e){console.error(e);out={html:`<div class="empty"><p>Oups, un écran a planté.</p><p class="caption">${esc(e.message)}</p>${Button('Accueil',{'data-go':'home'})}</div>`};}
   const y=window.scrollY;const focusId=document.activeElement?.id;const focusInput=document.activeElement?.dataset?.input;
@@ -64,6 +65,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset;if(e.target.id==
   if(d.act==='pkey'){const p=st.get('products',d.id);st.put('products',{...p,key:e.target.value||null});toast('Lien mis à jour');}
   if(d.act==='pexp'){const p=st.get('products',d.id);st.put('products',{...p,exp:e.target.value||null});}
   if(d.file==='impimg'){addImportImages(e.target.files);return;}
+  if(d.file==='rphoto'){setRecipePhoto(d.id,e.target.files[0]);return;}
   if(d.file)handleFile(e.target.files[0],d.file);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLayers();});
 
@@ -226,6 +228,9 @@ function parseInvoiceText(text){const skip=/total|tva|livraison|sous-total|factu
     out.push({name:name.replace(/\s*-\s*\d+\s*(g|kg|ml|cl|l)\b.*$/i,'').trim(),qty:Number(q)});}
   return out;}
 
+async function setRecipePhoto(id,f){if(!f)return;try{const bmp=await createImageBitmap(f);const k=Math.min(1,900/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  st.setSetting('photo:'+id,c.toDataURL('image/jpeg',.72));toast('Photo mise à jour');}catch(e){toast('Impossible de lire cette image');}}
 /* ---------- import d'une recette partagée ---------- */
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob);});
 async function shrink(blob){try{const bmp=await createImageBitmap(blob);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);

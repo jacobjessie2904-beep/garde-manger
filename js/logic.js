@@ -23,8 +23,10 @@ export const ingUnit=k=>ING[k]?.[2]||'';
 
 export function recipes(){const mine=st.all('recipes').filter(r=>!r.draft);const ids=new Set(mine.map(r=>r.id));
   const hidden=new Set(st.setting('hiddenSamples',[]));
-  return [...mine,...RECIPES.filter(r=>!ids.has(r.id)&&!hidden.has(r.id))];}
-export const recipe=id=>recipes().find(r=>r.id===id)||st.get('recipes',id);
+  return [...mine,...RECIPES.filter(r=>!ids.has(r.id)&&!hidden.has(r.id))].map(withPhoto);}
+// Photo choisie par nous (prise ou importée depuis le téléphone), prioritaire sur la photo d'illustration.
+const withPhoto=r=>{const p=st.setting('photo:'+r.id,null);return p?{...r,photo:p}:r;};
+export const recipe=id=>recipes().find(r=>r.id===id)||(st.get('recipes',id)&&withPhoto(st.get('recipes',id)));
 // « Nos recettes » (la réserve) = recettes aimées par l'un de nous dans Découvrir, ou ajoutées par nous.
 export const inReserve=r=>!r.sample&&!RECIPES.some(x=>x.id===r.id)||MEMBERS.some(m=>['like','love'].includes(reactionOf(r.id,m)));
 export const reserve=()=>recipes().filter(inReserve);
@@ -111,19 +113,41 @@ export function consume(r,portions){
 
 /* ---------- courses ---------- */
 export const cycleId=()=>st.setting('cycle','c1');
-export function picksOf(who){return st.get('picks',cycleId()+':'+who)?.ids||[];}
+const blocked=id=>MEMBERS.some(m=>reactionOf(id,m)==='no');
+// Choix de la semaine : on ignore les recettes supprimées ou passées en « Pas pour nous » depuis.
+export function picksOf(who){return (st.get('picks',cycleId()+':'+who)?.ids||[]).filter(id=>recipe(id)&&!blocked(id));}
 export function setPicks(who,ids){st.put('picks',{id:cycleId()+':'+who,who,ids});}
+export const picksAt=who=>st.get('picks',cycleId()+':'+who)?._at||0;
+export const likedAt=(id,who)=>{const x=st.get('reactions',id+':'+who);return ['like','love'].includes(x?.v)?(x._at||0):(reactionOf(id,who)==='like'?(st.get('recipes',id)?._at||1):0);};
+const lovePts=id=>MEMBERS.reduce((a,m)=>a+(RX[reactionOf(id,m)]?.[2]||0),0);
+/* Recettes proposées pour les courses : celles que l'un de nous aime, les plus récemment aimées d'abord,
+   en commençant par celles qu'on aime tous les deux. */
+export function courseCandidates(){
+  const out={both:[],[MEMBERS[0]]:[],[MEMBERS[1]]:[]};
+  for(const r of reserve()){if(blocked(r.id)||r.side)continue;const by=MEMBERS.filter(m=>['like','love'].includes(reactionOf(r.id,m)));
+    if(!by.length)continue;(by.length>1?out.both:out[by[0]]).push(r);}
+  const last=r=>Math.max(...MEMBERS.map(m=>likedAt(r.id,m)));
+  for(const k in out)out[k].sort((a,b)=>last(b)-last(a)||lovePts(b.id)-lovePts(a.id));
+  return out;}
+const listSig=()=>JSON.stringify([...new Set(MEMBERS.flatMap(picksOf))].sort());
 export function buildList(){
   const cyc=cycleId();const ids=[...new Set(MEMBERS.flatMap(picksOf))];const agg={};
   for(const id of ids){const r=recipe(id);if(!r)continue;for(const i of scaled(r,3)){const k=i.key+'|'+i.unit;(agg[k]??={...i,qty:0,for:[]});agg[k].qty+=i.qty;agg[k].for.push(r.title);}}
-  const prev=Object.fromEntries(st.all('list').filter(x=>x.cycle===cyc).map(x=>[x.key+'|'+x.unit,x]));
-  for(const x of Object.values(prev))if(x.auto)st.del('list',x.id);
+  const prev=Object.fromEntries(st.all('list').filter(x=>x.cycle===cyc&&x.auto).map(x=>[x.key+'|'+x.unit,x]));
+  const keep=new Set();
   for(const [k,i] of Object.entries(agg)){
     const have=stockFor(i.key).reduce((a,p)=>a+(p.unit===i.unit?(p.qty??0):0),0);const need=Math.round((i.qty-have)*10)/10;
-    if(need<=0)continue;const old=prev[k];
-    st.put('list',{id:old?.id,cycle:cyc,auto:true,key:i.key,name:i.name,qty:need,unit:i.unit,aisle:i.aisle,shop:AISLES[i.aisle]?.shop||'lf',for:[...new Set(i.for)],done:old?.done||false},{silent:true});
+    if(need<=0)continue;const old=prev[k];const id=old?.id||(cyc+':'+k);keep.add(id);const fr=[...new Set(i.for)];
+    if(old&&old.qty===need&&JSON.stringify(old.for)===JSON.stringify(fr))continue;
+    st.put('list',{id,cycle:cyc,auto:true,key:i.key,name:i.name,qty:need,unit:i.unit,aisle:i.aisle,shop:AISLES[i.aisle]?.shop||'lf',for:fr,done:old?.done||false},{silent:true});
   }
+  for(const x of Object.values(prev))if(!keep.has(x.id))st.put('list',{...x,_deleted:true},{silent:true});
+  st.put('settings',{id:'listSig:'+cyc,v:listSig()},{silent:true});
 }
+/* Si les choix de recettes ont changé (chez l'un ou l'autre, ou une recette n'est plus aimée), on remet la liste à jour. */
+export function syncList(){const cyc=cycleId();const built=st.setting('listSig:'+cyc,null);
+  if(built===null&&!st.all('list').some(x=>x.cycle===cyc&&x.auto))return false;
+  if(built===listSig())return false;buildList();return true;}
 export const listItems=(shop)=>st.all('list').filter(x=>x.cycle===cycleId()&&(!shop||x.shop===shop));
 
 /* Ajouter des produits (achat, livraison, scan) au stock en fusionnant avec l'existant. */

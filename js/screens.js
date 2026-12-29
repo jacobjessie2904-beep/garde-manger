@@ -104,8 +104,9 @@ SC.quick=()=>{const left=L.leftovers();const fast=L.propose('short').slice(0,4);
 /* ============ Recette ============ */
 SC.recipe=([id])=>{const r=L.recipe(id);if(!r)return SC.recipes();const p=ui.portions??L.portionsFor();const a=L.availability(r,p);
  return {nav:false,full:true,html:`
- <div style="position:relative">${Photo(r.photo,'',r.title).replace('class="photo','style="height:320px;border-radius:0" class="photo')}
-  <div class="header" style="position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:16px;right:16px">${IconButton('arrow-left','Retour',{'data-go':'back'})}${IconButton('heart',L.reactionOf(r.id)==='love'?'Retirer des coups de cœur':'Coup de cœur',{'data-act':'love','data-id':r.id})}</div></div>
+ <div style="position:relative">${Photo(r.photo,'',r.title,'height:320px;border-radius:0;')}
+  <div class="header" style="position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:16px;right:16px">${IconButton('arrow-left','Retour',{'data-go':'back'})}${IconButton('heart',L.reactionOf(r.id)==='love'?'Retirer des coups de cœur':'Coup de cœur',{'data-act':'love','data-id':r.id})}</div>
+  <label class="btn secondary" style="position:absolute;right:16px;bottom:48px;width:auto;min-height:40px;padding:8px 14px;font-size:14px">${icon('camera',18)}Changer la photo<input type="file" hidden accept="image/*" data-file="rphoto" data-id="${esc(r.id)}"></label></div>
  <div class="card xl" style="margin-top:-32px;position:relative;border-radius:32px 32px 0 0;min-height:60dvh;gap:20px;padding-bottom:140px">
   <h1>${esc(r.title)}</h1>
   <div class="chips">${Chip(r.time+' min',{icon:'clock'})}${r.cuisine?Chip(r.cuisine):''}${r.side?Chip('Accompagnement',{state:'hi'}):''}${r.adapted?Chip('Version végé adaptée',{state:'ok'}):''}${r.generated?Chip('Inventée par l’IA',{icon:'sparkles',state:'hi'}):''}${whoLikes(r).map(([ic,m])=>Chip(m,{icon:ic,state:'hi'})).join('')}${r.sample?Chip('Exemple'):''}</div>
@@ -282,13 +283,17 @@ SC.courses=()=>{const me=st.me(),ot=L.other();const mine=L.picksOf(me).length,th
  ${Button('Nouveau cycle de courses',{style:'ghost','data-act':'newcycle'})}`}};
 const stepCard=(t,s,ic,tone,done,go)=>`<button class="timecard t-${tone}" data-go="${go}"><span class="ill">${icon(ic,24)}</span><span class="grow"><b>${esc(t)}</b><span>${esc(s)}</span></span>${done?Chip('Fait',{state:'on',icon:'check'}):Chip('À faire')}</button>`;
 
-SC.pick=()=>{const me=st.me();const sel=new Set(L.picksOf(me));const theirs=new Set(L.picksOf(L.other()));
- const list=L.recipes().filter(r=>L.reactionOf(r.id,me)!=='no').sort((a,b)=>(L.RX[L.reactionOf(b.id,me)]?.[2]||0)-(L.RX[L.reactionOf(a.id,me)]?.[2]||0));
+SC.pick=()=>{const me=st.me(),ot=L.other();const sel=new Set(L.picksOf(me));const theirs=new Set(L.picksOf(ot));
+ const C=L.courseCandidates();const since=L.picksAt(me);const n=C.both.length+C[me].length+C[ot].length;
+ const tile=r=>RecipeTile(r,{on:sel.has(r.id),mk:true,flag:theirs.has(r.id)?'Aussi choisie par '+ot:(since&&Math.max(L.likedAt(r.id,me),L.likedAt(r.id,ot))>since?'Nouveau':null),'data-act':'pickr','data-id':r.id});
+ const sec=(t,xs)=>xs.length?`${SectionHeader(t+' · '+xs.length)}<div class="grid2">${xs.map(tile).join('')}</div>`:'';
  return {nav:false,html:`
- ${Header('Choisis 14 recettes',{back:'courses',sub:`${sel.size} sur 14 · ${L.other()} ${theirs.size}/14`})}
- ${Progress(sel.size/14*100,'Recettes choisies')}
- <p class="sec">Ce que tu aimerais manger d’ici les prochaines courses. Tes coups de cœur sont en premier.</p>
- <div class="grid2">${list.map(r=>RecipeTile(r,{on:sel.has(r.id),mk:true,flag:theirs.has(r.id)?'Aussi choisie par '+L.other():null,'data-act':'pickr','data-id':r.id})).join('')}</div>
+ ${Header('Choisis 14 recettes',{back:'courses',sub:`${sel.size} sur 14 · ${ot} ${theirs.size}/14`})}
+ ${Progress(Math.min(sel.size,14)/14*100,'Recettes choisies')}
+ <p class="sec">Seulement les recettes que l’un de vous aime, les dernières aimées en premier. La liste de courses se met à jour toute seule.</p>
+ ${n?sec('Aimées par vous deux',C.both)+sec('Aimées par '+me,C[me])+sec('Aimées par '+ot,C[ot])
+ :`<div class="empty">${icon('heart',40)}<p>Aucune recette aimée pour l’instant.</p></div>`}
+ ${Button('Noter d’autres recettes dans Découvrir',{style:'ghost','data-go':'discover'})}
  ${Sticky(Button(sel.size>=14?'Valider mes 14 recettes':`Valider ${pluralize(sel.size,'recette')}`,{'data-act':'pickdone',disabled:!sel.size}))}`}};
 
 SC.list=()=>{const shop=ui.tab.shop||'lf';const its=L.listItems(shop);const groups={};for(const x of its)(groups[x.aisle]??=[]).push(x);

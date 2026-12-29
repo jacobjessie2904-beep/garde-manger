@@ -92,6 +92,8 @@ const ACT={
     try{const g=await st.suggestRecipe(L.briefForAI(d.v));const r=L.fromAI(g);st.put('recipes',r,{silent:true});ui.inventing=false;ui.portions=null;go('recipe/'+r.id);}
     catch(e){ui.inventing=false;render(false);toast(/GEMINI|non configur|404|not found|Failed to send/i.test(e.message)?'L’IA n’est pas encore branchée (clé Gemini à ajouter dans Supabase).':'Échec : '+e.message);}},
   keepgen:d=>{const r=st.get('recipes',d.id);st.put('recipes',{...r,draft:false});L.setReaction(d.id,'like');toast('Ajoutée à Nos recettes');},
+  updateapp:async()=>{toast('Mise à jour…');try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='gm-share').map(k=>caches.delete(k)));
+    const reg=await navigator.serviceWorker?.getRegistration();await reg?.update();}catch(e){}location.reload();},
   newshare:()=>{ui.shared={url:'',text:'',images:[]};ui.importMsg=null;ui.sharedLoaded=true;go('shared');},
   runimport:()=>{const t=document.getElementById('imptext')?.value.trim()||'';ui.shared=ui.shared||{images:[]};ui.shared.pasted=t;
     const m=t.match(/https?:\/\/\S+/);if(m&&!ui.shared.url)ui.shared.url=m[0];runImport(t.replace(/https?:\/\/\S+/g,'').trim());},
@@ -270,7 +272,12 @@ if(route==='household'&&params[0]){sessionStorage.setItem('gm-join',params[0].to
 if(!st.me())location.hash='#/welcome';
 render(true);
 st.startSync();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{});});}).catch(()=>{});
+  // Nouvelle version installée : on recharge une fois pour l'afficher (sauf en pleine cuisine).
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||route==='cook')return;reloaded=true;location.reload();});
+}
 // avis à la réouverture : au moins 1 h après la fin de la recette
 function maybeReview(){const p=st.setting('pendingReview',null);if(p&&Date.now()-p.at>3600e3&&route==='home'&&!ui.reviewShown){ui.reviewShown=true;go('review');}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)maybeReview();});maybeReview();

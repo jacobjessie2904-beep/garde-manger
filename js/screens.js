@@ -327,7 +327,8 @@ SC.profile=()=>{const por=st.setting('portions',[4,3,3,3,4,3,3]);const hh=st.hou
  <div class="card"><h2>Partage</h2>${st.syncEnabled()?(hh.id?`<div class="between"><span><span class="syncdot ${st.online?'on':''}"></span> ${st.online?'Synchronisé':'Hors ligne'}</span><span class="label-s">Code : ${esc(hh.code)}</span></div><p class="caption">Donnez ce code à ${L.other()} pour rejoindre le foyer.</p>${Button('Partager le code',{style:'secondary',icon:'share','data-act':'sharecode'})}`:Button('Créer ou rejoindre le foyer',{style:'secondary','data-go':'household'})):'<p class="sec">Base partagée pas encore branchée : les données restent sur ce téléphone.</p>'}</div>
  <div class="card"><div class="between"><div><div class="strong">Masquer les recettes d’exemple</div><div class="caption">Quand vos vraies recettes seront là</div></div>${Toggle(hidden,'Masquer les recettes d’exemple',{'data-act':'hidesamples'})}</div></div>
  <div class="card"><h2>Données</h2>${Button('Exporter (sauvegarde)',{style:'secondary','data-act':'export'})}${Button('Tout effacer sur ce téléphone',{style:'ghost','data-act':'reset'})}</div>
- <p class="caption" style="text-align:center">Garde-manger · version de test</p>`}};
+ <div class="card"><h2>Application</h2><p class="caption">Une nouvelle recette ou un correctif n’apparaît pas ? Force la mise à jour (tes données ne sont pas touchées).</p>${Button('Mettre à jour l’app',{style:'secondary',icon:'arrow-path','data-act':'updateapp'})}</div>
+ <p class="caption" style="text-align:center">Garde-manger · ${L.recipes().length} recettes</p>`}};
 
 SC.notifs=()=>{const items=[];const pend=st.setting('pendingReview',null);
  if(pend)items.push(['heart','Donner ton avis sur le dernier repas','review']);

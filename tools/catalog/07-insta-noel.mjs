@@ -6,7 +6,7 @@ export const ingredients={
   confiture_figue:['Confiture de figues','epicerie','cc'],pate_filo:['Pâte filo','frais','feuille'],chapelure:['Chapelure','epicerie','cs'],
 };
 export default [
- {id:'boudin-blanc-vegetal',title:'Boudin blanc 100 % végétal, pommes & châtaignes',time:90,cuisine:'Fêtes',serves:4,
+ {id:'boudin-blanc-vegetal',title:'Boudin blanc 100 % végétal, pommes & châtaignes',photo:'img/boudin-blanc-vegetal.jpg',time:90,cuisine:'Fêtes',serves:4,
   src:'https://www.instagram.com/',
   desc:'Boudins de tofu, crème végétale et mie de pain à la muscade, cuits vapeur puis grillés au beurre, sur des pommes caramélisées et des châtaignes au cognac.',
   note:'Recette Instagram (J-8 avant Noël), envoyée en capture : auteur non visible. À préparer LA VEILLE : les boudins reposent une nuit au frigo avant d’être grillés. Il faut du film alimentaire. Contient un trait de cognac. Portions estimées.',

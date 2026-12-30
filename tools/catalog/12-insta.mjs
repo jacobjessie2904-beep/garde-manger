@@ -23,6 +23,9 @@ export const ingredients={
   feuille_tofu:['Feuilles de tofu (yuba)','epicerie','pc'],
   shiitake_seches:['Shiitakés séchés','epicerie','pc'],
   vin_huadiao:['Vin de cuisine Huadiao (ou Shaoxing)','condiments','ml'],
+  panko:['Chapelure panko','epicerie','g'],
+  ketchup:['Ketchup','condiments','cs'],
+  pleurotes_panicaut:['Pleurotes du panicaut (king oyster)','legumes','g'],
   melange_poivres:['Mélange de poivres en grains (noir, vert, baies roses)','condiments','pincée'],
 };
 export default [
@@ -82,4 +85,33 @@ export default [
    ['Laissez refroidir puis mettez au réfrigérateur une nuit pour que tout prenne. Découpez ensuite en 9 cubes.'],
    ['Braisage : dans une sauteuse, réunissez l’oignon nouveau en tronçons, le gingembre en tranches, les shiitakés, le vin Huadiao, 250 ml d’eau, les sauces soja, le sucre et la sauce végétarienne. Portez à ébullition à feu moyen, puis baissez au plus bas.'],
    ['Posez les cubes peau de tofu vers le haut et laissez braiser en les arrosant de sauce, en surveillant de près pour que rien n’attache. Rectifiez le sel et le sucre, et servez nappé de la sauce réduite, avec du riz.',1080]]},
+
+ {id:'pleurotes-croustillants-coreens',title:'Pleurotes croustillants, sauce coréenne gochujang',photo:'https://images.unsplash.com/photo-1696265498747-efc4c0dd7b98?auto=format&fit=crop&w=800&q=70',time:30,cuisine:'Coréenne',serves:2,side:true,
+  src:null,
+  desc:'Des pleurotes enrobés d’une pâte épicée et de panko, frits bien croustillants, puis roulés dans une sauce collante sucrée-pimentée au gochujang, ketchup et beurre. En snack ou à partager, avec sésame et oignon nouveau.',
+  note:'Recette de ashcafee (Instagram), végétarienne. À servir aussitôt, tant que c’est croustillant. Version vegan : margarine à la place du beurre et sucre roux à la place du miel. Mesures converties : ¾ tasse de farine ≈ 95 g, ¼ tasse de fécule ≈ 30 g. La photo est une illustration.',
+  ing:[['=pleurotes',125],['=farine',95],['=maizena',30,'g'],['=paprika',1],['=cumin',1],['=ail_poudre',2],['=panko',60],['=huile_neutre',6],['=beurre',15],['=gochujang',2],['=ail',1],['=ketchup',2],['=soja',1],['=vinaigre_riz',1],['=miel',2],['=sesame',1],['=oignon_nouveau',1]],
+  steps:[
+   ['Dans un saladier, mélangez la farine, la fécule, le paprika, 1 c. à café de sel, ½ c. à café de poivre, le cumin et l’ail en poudre.'],
+   ['Versez de l’eau petit à petit en fouettant, jusqu’à obtenir une pâte lisse, ni trop liquide ni trop épaisse.'],
+   ['Séparez les pleurotes en morceaux. Trempez-les un par un dans la pâte, laissez égoutter, puis roulez-les bien dans le panko.'],
+   ['Chauffez l’huile dans une poêle et faites frire les pleurotes jusqu’à ce qu’ils soient dorés et croustillants. Égouttez-les sur une grille.',360],
+   ['Sauce : faites fondre le beurre dans une poêle, ajoutez le gochujang et faites-le revenir brièvement, puis l’ail haché.',60],
+   ['Ajoutez le ketchup, la sauce soja, le vinaigre de riz et le miel. Mélangez et allongez d’un peu d’eau pour une sauce nappante.'],
+   ['Ajoutez les pleurotes et enrobez-les de sauce. Parsemez de sésame et d’oignon nouveau (ou de coriandre) et servez tout de suite.']]},
+
+ {id:'canard-laque-vegetal-panicaut',title:'« Canard » rôti végétal aux pleurotes du panicaut',photo:'img/canard-laque-vegetal.jpg',time:45,cuisine:'Chinoise',serves:4,
+  src:null,
+  desc:'Version végétale du canard rôti chinois : des pleurotes du panicaut tranchés et quadrillés, enrobés de tapioca et enveloppés de feuilles de tofu, dorés à la poêle puis laqués dans une sauce soja-sucre au cinq-épices jusqu’à ce qu’elle soit absorbée.',
+  note:'Recette d’un compte vietnamien vegan sur Instagram (« 100 jours de recettes », jour 23 ; nom du compte non visible sur la capture). Les « champignons d’huîtres royales » sont des pleurotes du panicaut (king oyster). Les « feuilles de caillé de haricots » sont des feuilles de tofu séchées (yuba) : rayon asiatique. La légende était coupée à deux endroits, complétés ici avec la méthode habituelle. Pour 4 environ.',
+  ing:[['=pleurotes_panicaut',550],['=feuille_tofu',4],['=tapioca',3],['=huile_neutre',3],['=soja',3],['=sucre',6],['=piment_poudre',1],['=cinq_epices',2]],
+  steps:[
+   ['Faites bouillir les pleurotes du panicaut entiers, puis plongez-les dans l’eau froide et égouttez-les bien.',600],
+   ['Tranchez-les finement dans la longueur et quadrillez une face de chaque tranche au couteau.'],
+   ['Faites tremper les feuilles de tofu dans l’eau jusqu’à ce qu’elles soient souples, puis coupez-les à la taille des tranches.',180],
+   ['Enrobez les deux faces des champignons de fécule de tapioca, puis enveloppez chaque morceau dans une feuille de tofu.'],
+   ['Faites-les dorer à la poêle dans l’huile, des deux côtés.',480],
+   ['Mélangez 120 ml d’eau, la sauce soja, le sucre, le piment en poudre et le cinq-épices.'],
+   ['Portez la sauce à frémissement dans la poêle, ajoutez les morceaux et laissez cuire en les retournant jusqu’à ce que la sauce soit entièrement absorbée et qu’ils soient laqués.',420],
+   ['Coupez en bouchées et servez, avec du riz ou des pancakes et de l’oignon nouveau.']]},
 ];

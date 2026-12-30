@@ -12,6 +12,11 @@ export const ingredients={
   margarine:['Margarine végétale','frais','cs'],
   lentilles_cuites:['Lentilles cuites (vertes ou brunes)','conserves','g'],
   romarin:['Romarin','legumes','branche'],
+  chipotle:['Pâte de chipotle','condiments','cs'],
+  yaourt_vegetal:['Yaourt végétal type grec','frais','cs'],
+  jalapenos:['Jalapeños en bocal','conserves','g'],
+  mayo_vegetale:['Mayonnaise végétale','condiments','cs'],
+  oignons_pickles:['Oignons rouges marinés (pickles)','conserves','cs'],
   melange_poivres:['Mélange de poivres en grains (noir, vert, baies roses)','condiments','pincée'],
 };
 export default [
@@ -42,4 +47,17 @@ export default [
    ['Mixez la poêlée avec les lentilles égouttées, les noix, la sauce soja, 10 g de margarine et beaucoup de poivre, jusqu’à obtenir une pâtée rustique. Arrêtez le mixeur pour rabattre les bords si besoin, puis goûtez et rectifiez l’assaisonnement.'],
    ['Tassez dans une terrine ou un bocal. Faites fondre les 50 g de margarine restants, versez-les sur le dessus et décorez de quelques grains de poivre et de 2 feuilles de sauge.'],
    ['Laissez prendre au réfrigérateur avant de servir.',3600]]},
+
+ {id:'flatbread-pleurotes-chipotle-erable',title:'Flatbread aux pleurotes chipotle-érable & coleslaw',photo:'https://images.unsplash.com/photo-1788538397125-8fef2bf2af0b?auto=format&fit=crop&w=800&q=70',time:30,cuisine:'Mexicaine',serves:2,
+  src:null,
+  desc:'Des pleurotes marinés au chipotle, sirop d’érable, citron vert et épices fumées, saisis et grillés à la poêle bien chaude, servis dans un pain plat avec un coleslaw crémeux au jalapeño, une mayo chipotle, des oignons roses marinés et de la coriandre.',
+  note:'Recette de rhi.scran (Instagram), sa n°1 de 2026, vegan. Pour 2. Le pain plat peut être un pita, un naan ou une galette de blé. Le sirop d’érable peut être remplacé par du sirop d’agave. Le jus de jalapeño, c’est la saumure du bocal. La pâte de chipotle se trouve au rayon mexicain (ou piment chipotle en adobo mixé). La photo est une illustration.',
+  ing:[['=pleurotes',400],['=chipotle',2.5],['=sirop_erable',1],['=soja',1],['=citron_vert',1],['=paprika',1],['=ail_poudre',0.5],['=cumin',0.5],['=coriandre_moulue',0.5,'cc'],['=huile',1],['=chou',200],['=yaourt_vegetal',2],['=coriandre',0.5],['=jalapenos',10],['=mayo_vegetale',3],['=pain_pita',2],['=oignons_pickles',2]],
+  steps:[
+   ['Marinade : dans un grand saladier, mélangez 2 c. à soupe de pâte de chipotle, le sirop d’érable, la sauce soja, le jus d’un demi-citron vert, le paprika fumé, l’ail en poudre, le cumin, la coriandre moulue, ¼ c. à café de sel et l’huile d’olive. Ajoutez les pleurotes et enrobez-les bien, puis laissez-les mariner le temps de préparer le reste.'],
+   ['Coleslaw : mixez au mixeur plongeant le yaourt végétal, une poignée de coriandre, les jalapeños et 2 c. à soupe de leur jus jusqu’à obtenir une sauce épaisse. Ajoutez le quart de chou blanc émincé finement et mélangez.'],
+   ['Mayo chipotle : mélangez la mayonnaise végétale, ½ c. à soupe de pâte de chipotle et le jus de l’autre demi-citron vert.'],
+   ['Chauffez une poêle-gril ou une poêle en fonte jusqu’à ce qu’elle fume. Saisissez les pleurotes en les pressant avec le dos d’une spatule ou un couvercle pour chasser l’eau, jusqu’à ce qu’ils soient bien dorés et grillés des deux côtés.',600],
+   ['Empilez les pleurotes et tranchez-les. Réchauffez les pains.'],
+   ['Garnissez chaque pain de coleslaw et de pleurotes, nappez de mayo chipotle, ajoutez les oignons roses marinés et parsemez de coriandre.']]},
 ];

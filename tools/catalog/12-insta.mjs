@@ -17,6 +17,12 @@ export const ingredients={
   jalapenos:['Jalapeños en bocal','conserves','g'],
   mayo_vegetale:['Mayonnaise végétale','condiments','cs'],
   oignons_pickles:['Oignons rouges marinés (pickles)','conserves','cs'],
+  hericium_seche:['Hydne hérisson (lion’s mane) séché','epicerie','pc'],
+  carraghenane:['Carraghénane kappa','epicerie','cc'],
+  nian_gao:['Nian gao (gâteau de riz du Nouvel An chinois)','epicerie','g'],
+  feuille_tofu:['Feuilles de tofu (yuba)','epicerie','pc'],
+  shiitake_seches:['Shiitakés séchés','epicerie','pc'],
+  vin_huadiao:['Vin de cuisine Huadiao (ou Shaoxing)','condiments','ml'],
   melange_poivres:['Mélange de poivres en grains (noir, vert, baies roses)','condiments','pincée'],
 };
 export default [
@@ -60,4 +66,20 @@ export default [
    ['Chauffez une poêle-gril ou une poêle en fonte jusqu’à ce qu’elle fume. Saisissez les pleurotes en les pressant avec le dos d’une spatule ou un couvercle pour chasser l’eau, jusqu’à ce qu’ils soient bien dorés et grillés des deux côtés.',600],
    ['Empilez les pleurotes et tranchez-les. Réchauffez les pains.'],
    ['Garnissez chaque pain de coleslaw et de pleurotes, nappez de mayo chipotle, ajoutez les oignons roses marinés et parsemez de coriandre.']]},
+
+ {id:'dongpo-vegan-lions-mane',title:'Dongpo végétal au lion’s mane, braisé',photo:'https://images.unsplash.com/photo-1623130180922-77383ed4eee7?auto=format&fit=crop&w=800&q=70',time:120,cuisine:'Chinoise',serves:9,
+  src:null,
+  desc:'La version végétale du porc Dongpo, plat de fête chinois : des cubes en trois couches (champignon lion’s mane frit pour la « viande », une crème de coco-soja gélifiée pour le « gras », du nian gao et une peau de tofu), cuits vapeur, pris une nuit, puis braisés dans une sauce soja-vin Huadiao laquée.',
+  note:'Recette de tinyleafbyvictoria (Instagram), pour 9 morceaux. Recette de fête, technique. À PRÉVOIR : réhydrater les champignons la veille (ou plusieurs heures), puis une nuit au frais après la cuisson vapeur. La légende donne les ingrédients et les étapes clés (ordre des couches, 25 min de vapeur, une nuit au frais, braisage de 15 à 20 min). Les étapes intermédiaires sont reconstituées. Quantités non précisées pour le nian gao et la peau de tofu : comptez environ 200 g et 2 feuilles pour un moule carré de 15–18 cm. Sauce soja : 50 g de claire + 30 g de foncée (environ 3,5 + 2 c. à soupe). Le vin Huadiao contient de l’alcool, qui s’évapore en partie au braisage. Tout se trouve en épicerie asiatique ; le carraghénane kappa, en boutique de cuisine moléculaire ou en ligne. La photo est une illustration (vrai porc Dongpo).',
+  ing:[['=hericium_seche',4],['=huile',3],['=creme_vegetale',200],['=huile_coco',110],['=farine_riz_gluant',20],['=tapioca',1.5],['=carraghenane',1],['=nian_gao',200],['=feuille_tofu',2],['=oignon_nouveau',5],['=gingembre',6],['=shiitake_seches',2],['=vin_huadiao',200],['=soja',5.5],['=sucre',30,'g'],['=sauce_huitre_vege',1]],
+  steps:[
+   ['La veille ou quelques heures avant : réhydratez les lion’s mane dans de l’eau tiède jusqu’à ce qu’ils soient bien souples, ainsi que les 2 shiitakés séchés dans un autre bol.'],
+   ['Faites bouillir les lion’s mane, égouttez-les et pressez-les bien pour chasser l’eau, puis aplatissez-les en morceaux de même épaisseur.',900],
+   ['Faites-les dorer dans un peu d’huile à la poêle, sur toutes les faces.',480],
+   ['« Gras » : dans une casserole, fouettez la crème de soja, l’huile de coco fondue, la farine de riz gluant, l’amidon de tapioca, le carraghénane et ¼ c. à café de sel. Faites chauffer à feu doux sans cesser de fouetter jusqu’à ce que le mélange épaississe.',300],
+   ['Dans un moule carré chemisé, montez les couches : lion’s mane, une couche de « gras », les tranches de nian gao, une fine couche de « gras », puis la peau de tofu. Tassez légèrement.'],
+   ['Faites cuire à la vapeur à feu moyen.',1500],
+   ['Laissez refroidir puis mettez au réfrigérateur une nuit pour que tout prenne. Découpez ensuite en 9 cubes.'],
+   ['Braisage : dans une sauteuse, réunissez l’oignon nouveau en tronçons, le gingembre en tranches, les shiitakés, le vin Huadiao, 250 ml d’eau, les sauces soja, le sucre et la sauce végétarienne. Portez à ébullition à feu moyen, puis baissez au plus bas.'],
+   ['Posez les cubes peau de tofu vers le haut et laissez braiser en les arrosant de sauce, en surveillant de près pour que rien n’attache. Rectifiez le sel et le sucre, et servez nappé de la sauce réduite, avec du riz.',1080]]},
 ];
